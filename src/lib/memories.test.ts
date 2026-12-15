@@ -1,4 +1,4 @@
-import { movie } from '../test/fixtures';
+import { movie, series } from '../test/fixtures';
 import type { DiaryEntry } from '../types';
 import { greeting, monthRecap, onThisDay } from './memories';
 
@@ -43,4 +43,13 @@ test('greeting follows the time of day', () => {
   expect(greeting(new Date(2026, 11, 15, 14))).toBe('Good afternoon');
   expect(greeting(new Date(2026, 11, 15, 21))).toBe('Good evening');
   expect(greeting(new Date(2026, 11, 15, 2))).toBe('Good evening');
+});
+
+test('a season finished on this day last year is a memory', () => {
+  const list = [
+    series({ startedOn: '2025-11-01', finishedOn: '2025-12-15', status: 'finished', title: 'Panchayat', season: 3 }),
+    series({ startedOn: '2025-11-01', finishedOn: '2025-12-15', status: 'dropped', title: 'Dropped One' }),
+  ];
+  const m = onThisDay([], [], '2026-12-15', list);
+  expect(m.map((x) => [x.kind, x.title, x.yearsAgo])).toEqual([['series', 'Panchayat · Season 3', 1]]);
 });
