@@ -50,6 +50,12 @@ export async function entriesForMovie(movieId: string): Promise<DiaryEntry[]> {
     .sort(newestFirst);
 }
 
+export async function entriesForSeries(seriesId: string): Promise<DiaryEntry[]> {
+  return (await db.diary.where('seriesId').equals(seriesId).toArray())
+    .filter((e) => !e.deletedAt)
+    .sort(newestFirst);
+}
+
 export function useEntries(): DiaryEntry[] | undefined {
   return useLiveQuery(listEntries);
 }
