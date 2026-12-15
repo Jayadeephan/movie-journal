@@ -11,7 +11,7 @@ const sample = [
 ];
 
 test('counts films and theatre visits for the year, ignoring deleted', () => {
-  expect(yearStats(sample, 2026)).toEqual({ films: 4, inTheatres: 2, topPlace: 'PVR' });
+  expect(yearStats(sample, 2026)).toEqual({ films: 4, inTheatres: 2, topPlace: 'PVR', topCount: 2 });
 });
 
 test('topPlace is case-insensitive and keeps the most recent spelling', () => {
@@ -32,5 +32,5 @@ test('tie goes to the most recently used place', () => {
 });
 
 test('no movies that year → zeros and null', () => {
-  expect(yearStats(sample, 2024)).toEqual({ films: 0, inTheatres: 0, topPlace: null });
+  expect(yearStats(sample, 2024)).toEqual({ films: 0, inTheatres: 0, topPlace: null, topCount: 0 });
 });

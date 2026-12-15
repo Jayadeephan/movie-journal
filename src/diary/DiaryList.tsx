@@ -3,8 +3,9 @@ import { useEntries } from '../db/diary';
 import { useMovies } from '../db/movies';
 import { useBlobUrl } from '../db/blobs';
 import { formatDate, weekday } from '../lib/dates';
-import { firstLine } from '../movies/TicketScreen';
+import { firstLine } from '../lib/text';
 import type { Movie } from '../types';
+import { EmptyPage } from '../components/Illustrations';
 
 function Thumb({ movie }: { movie: Movie }) {
   const url = useBlobUrl(movie.posterId);
@@ -18,6 +19,7 @@ export default function DiaryList() {
   if (entries.length === 0) {
     return (
       <section className="screen empty">
+        <EmptyPage />
         <h1>Diary</h1>
         <p>A quiet place for your days and the memories you want to keep.</p>
         <Link to="/diary/new" className="btn">Write your first entry</Link>

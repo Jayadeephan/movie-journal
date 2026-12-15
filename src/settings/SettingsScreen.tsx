@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { exportAll, importAll } from '../lib/backup';
 import { clearPin, hasPin, setPin } from '../lib/pin';
 import { todayLocal } from '../lib/dates';
+import { getName, setName } from '../lib/profile';
 
 function Backup() {
   const [msg, setMsg] = useState('');
@@ -120,10 +121,33 @@ function Pin() {
   );
 }
 
+function Name() {
+  const [name, setValue] = useState(getName);
+  return (
+    <section className="card">
+      <h2>You</h2>
+      <div className="field">
+        <label htmlFor="st-name" className="label">Your name</label>
+        <input
+          id="st-name"
+          value={name}
+          autoComplete="given-name"
+          placeholder="For the greeting on Home"
+          onChange={(e) => {
+            setValue(e.target.value);
+            setName(e.target.value);
+          }}
+        />
+      </div>
+    </section>
+  );
+}
+
 export default function SettingsScreen() {
   return (
     <section className="screen narrow">
       <h1>Settings</h1>
+      <Name />
       <Backup />
       <Pin />
       <section className="card">

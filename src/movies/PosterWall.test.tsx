@@ -71,3 +71,20 @@ test('a 200-char Tamil title is clamped', async () => {
   const t = await screen.findByTestId('title-card');
   expect(t.querySelector('.clamp-3')).toHaveTextContent(long);
 });
+
+test('each month has a short recap line', async () => {
+  await addMovie({ title: 'Paper Moons', watchedOn: '2026-12-13', venue: 'streaming', place: 'Netflix' });
+  await addMovie({ title: 'Kaadhal Express', watchedOn: '2026-12-12', venue: 'theatre', place: 'INOX' });
+  await addMovie({ title: 'Salt Road', watchedOn: '2026-12-02', venue: 'theatre', place: 'INOX' });
+  await addMovie({ title: 'Lone', watchedOn: '2026-11-02', venue: 'streaming', place: 'Netflix' });
+  ui();
+  expect(await screen.findByText('3 films · 2 in theatres · mostly INOX')).toBeInTheDocument();
+  expect(screen.getByText('1 film · Netflix')).toBeInTheDocument();
+});
+
+test('no "mostly" when every film was somewhere different', async () => {
+  await addMovie({ title: 'A', watchedOn: '2026-12-13', venue: 'streaming', place: 'Netflix' });
+  await addMovie({ title: 'B', watchedOn: '2026-12-12', venue: 'theatre', place: 'INOX' });
+  ui();
+  expect(await screen.findByText('2 films · 1 in theatres')).toBeInTheDocument();
+});

@@ -62,3 +62,11 @@ test('uses the share sheet when the device can share files (iPhone home-screen a
   expect(arg.files[0].name).toMatch(/^movie-journal-backup-\d{4}-\d{2}-\d{2}\.json$/);
   Object.assign(navigator, { canShare: undefined, share: undefined });
 });
+
+test('her name is remembered for the greeting', async () => {
+  const { getName } = await import('../lib/profile');
+  const u = userEvent.setup();
+  ui();
+  await u.type(screen.getByLabelText('Your name'), 'Janani');
+  expect(getName()).toBe('Janani');
+});

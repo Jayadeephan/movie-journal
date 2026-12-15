@@ -7,7 +7,7 @@ export default function AddMovieScreen() {
     <section className="screen narrow">
       <Link to="/movies" className="back">← Movies</Link>
       <h1>Add a movie</h1>
-      <MovieForm onSaved={() => nav('/movies', { replace: true })} />
+      <MovieForm onSaved={(m) => nav(`/movies/${m.id}`, { replace: true, state: { fresh: true } })} />
     </section>
   );
 }

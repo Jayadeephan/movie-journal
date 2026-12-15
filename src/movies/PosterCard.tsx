@@ -15,9 +15,13 @@ export default function PosterCard({ movie }: { movie: Movie }) {
       <div className="poster">
         {url ? <img src={url} alt="" /> : <TitleCard title={movie.title} venue={movie.venue} />}
         <span className="date-chip">{shortDate(movie.watchedOn)}</span>
-        <span className={`venue-dot ${movie.venue}`} aria-hidden="true" />
+        <span className="poster-shine" aria-hidden="true" />
       </div>
-      <span className="poster-place">{movie.place}</span>
+      {url && <span className="poster-title">{movie.title}</span>}
+      <span className="poster-place">
+        <span className={`venue-dot ${movie.venue}`} aria-hidden="true" />
+        {movie.place}
+      </span>
     </Link>
   );
 }

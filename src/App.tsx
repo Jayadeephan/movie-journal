@@ -1,4 +1,4 @@
-import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import ScreenBoundary from './components/ScreenBoundary';
 import { useEffect, useState } from 'react';
 import TabBar from './components/TabBar';
@@ -13,6 +13,8 @@ import EntryEditor from './diary/EntryEditor';
 import SettingsScreen from './settings/SettingsScreen';
 import PinGate from './components/PinGate';
 import EditMovieScreen from './movies/EditMovieScreen';
+import Home from './home/Home';
+import { EmptyBoard } from './components/Illustrations';
 
 const SCREEN_MSG = "Something went wrong on this screen. Your journal is safe: open another tab and come back.";
 const STORAGE_MSG = "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.";
@@ -46,7 +48,7 @@ function Shell() {
       <main className="content">
         <ScreenBoundary key={pathname} message={storageOk ? SCREEN_MSG : STORAGE_MSG}>
         <Routes>
-          <Route path="/" element={<Navigate to="/movies" replace />} />
+          <Route path="/" element={<Home />} />
           <Route path="/movies" element={<PosterWall />} />
           <Route path="/movies/new" element={<AddMovieScreen />} />
           <Route path="/movies/:id" element={<TicketScreen />} />
@@ -67,6 +69,7 @@ function Shell() {
 function VisionSoon() {
   return (
     <section className="screen empty">
+      <EmptyBoard />
       <h1>Vision board</h1>
       <p>Your collage of pictures, quotes and dreams is coming soon.</p>
     </section>

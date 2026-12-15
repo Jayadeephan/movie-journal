@@ -1,0 +1,114 @@
+import { Link } from 'react-router-dom';
+import { useMovies } from '../db/movies';
+import { useEntries } from '../db/diary';
+import { useBlobUrl } from '../db/blobs';
+import { byNewest } from '../lib/order';
+import { monthKey, parseLocal, todayLocal } from '../lib/dates';
+import { greeting, monthRecap, onThisDay } from '../lib/memories';
+import { getName } from '../lib/profile';
+import type { Movie } from '../types';
+import TitleCard from '../movies/TitleCard';
+import YearStats from '../movies/YearStats';
+import { shortDate } from '../movies/PosterCard';
+import { EmptyReel } from '../components/Illustrations';
+
+function LatestMovie({ movie }: { movie: Movie }) {
+  const url = useBlobUrl(movie.posterId);
+  return (
+    <Link to={`/movies/${movie.id}`} className="hero">
+      {url && <img className="hero-backdrop" src={url} alt="" aria-hidden="true" />}
+      <div className="hero-poster">
+        {url ? <img src={url} alt="" /> : <TitleCard title={movie.title} venue={movie.venue} />}
+      </div>
+      <div className="hero-text">
+        <span className="kicker">Last watched</span>
+        <span className="hero-title">{movie.title}</span>
+        <span className="hero-meta">
+          {shortDate(movie.watchedOn)} · <span className={`venue-word ${movie.venue}`}>{movie.place}</span>
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+const yearsAgo = (n: number) => (n === 1 ? '1 year ago' : `${n} years ago`);
+
+export default function Home() {
+  const movies = useMovies();
+  const entries = useEntries();
+  const today = todayLocal();
+  const name = getName();
+  const hello = name ? `${greeting()}, ${name}` : greeting();
+  const dateLine = parseLocal(today).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const monthName = parseLocal(today).toLocaleDateString('en-GB', { month: 'long' });
+
+  const latest = movies ? [...movies].sort(byNewest)[0] : undefined;
+  const memories = movies && entries ? onThisDay(movies, entries, today) : [];
+  const recap = movies ? monthRecap(movies, monthKey(today)) : null;
+
+  return (
+    <section className="screen home">
+      <header className="home-head">
+        <p className="kicker">{dateLine}</p>
+        <h1>{hello}</h1>
+      </header>
+
+      <div className="quick">
+        <Link to="/movies/new" className="quick-btn movie">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z" /><path d="M14 5v14" strokeDasharray="2 2" /></svg>
+          Log a movie
+        </Link>
+        <Link to="/diary/new" className="quick-btn diary">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 20l4-1 11-11-3-3L5 16z" /><path d="M14 7l3 3" /></svg>
+          Write today
+        </Link>
+      </div>
+
+      {movies && (
+        <section aria-labelledby="h-latest" className="home-block">
+          <h2 id="h-latest">Latest movie</h2>
+          {latest ? (
+            <LatestMovie movie={latest} />
+          ) : (
+            <div className="empty-art">
+              <EmptyReel />
+              <p>Your first film will shine here. Log the last one you saw.</p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {memories.length > 0 && (
+        <section aria-labelledby="h-otd" className="home-block">
+          <h2 id="h-otd">On this day</h2>
+          <ul className="memories">
+            {memories.map((m) => (
+              <li key={`${m.kind}-${m.id}`}>
+                <Link to={m.kind === 'movie' ? `/movies/${m.id}` : `/diary/${m.id}`} className={`memory ${m.kind}`}>
+                  <span className="memory-when">{yearsAgo(m.yearsAgo)}</span>
+                  <span className="memory-title">{m.title}</span>
+                  <span className="memory-kind">{m.kind === 'movie' ? 'You watched' : 'You wrote'}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {recap && recap.films > 0 && (
+        <section aria-labelledby="h-month" className="home-block">
+          <h2 id="h-month">{monthName} so far</h2>
+          <YearStats {...recap} label={`${monthName} in numbers`} />
+        </section>
+      )}
+
+      <Link to="/vision" className="vision-teaser">
+        <span className="teaser-tiles" aria-hidden="true"><i /><i /><i /><i /></span>
+        <span>
+          <strong>Vision board</strong>
+          <span className="sub">Pictures, quotes and dreams. Coming soon.</span>
+        </span>
+      </Link>
+    </section>
+  );
+}

@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMovies } from '../db/movies';
 import { groupByMonth } from '../lib/group';
-import { yearStats } from '../lib/stats';
+import { periodStats, recapLine, yearStats } from '../lib/stats';
 import { parseLocal, todayLocal } from '../lib/dates';
 import PosterCard from './PosterCard';
 import YearStats from './YearStats';
+import { EmptyReel } from '../components/Illustrations';
 
 export default function PosterWall() {
   const movies = useMovies();
@@ -15,6 +16,7 @@ export default function PosterWall() {
   if (movies.length === 0) {
     return (
       <section className="screen empty">
+        <EmptyReel />
         <h1>Your movies</h1>
         <p>Every film you watch becomes a poster on this wall. Start with the last one you saw.</p>
         <Link to="/movies/new" className="btn">Add your first movie</Link>
@@ -43,7 +45,7 @@ export default function PosterWall() {
         <section key={g.key} className="month">
           <div className="month-head">
             <h2>{parseLocal(`${g.key}-01`).toLocaleDateString('en-GB', { month: 'long' })}</h2>
-            <span className="sub">{g.items.length} {g.items.length === 1 ? 'film' : 'films'}</span>
+            <span className="sub">{recapLine(periodStats(g.items, g.key))}</span>
           </div>
           <div className="wall">
             {g.items.map((m) => <PosterCard key={m.id} movie={m} />)}

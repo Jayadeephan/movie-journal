@@ -61,3 +61,26 @@ test('unknown id shows a gentle message', async () => {
   ui('nope');
   expect(await screen.findByText("This movie isn't here anymore.")).toBeInTheDocument();
 });
+
+test('a just-saved movie prints its ticket and says it is on the wall', async () => {
+  const m = await kx();
+  render(
+    <ToastProvider>
+      <MemoryRouter initialEntries={[{ pathname: `/movies/${m.id}`, state: { fresh: true } }]}>
+        <Routes>
+          <Route path="/movies/:id" element={<TicketScreen />} />
+        </Routes>
+      </MemoryRouter>
+    </ToastProvider>,
+  );
+  expect(await screen.findByRole('status')).toHaveTextContent('Added to your wall');
+  expect(screen.getByRole('article')).toHaveClass('printing');
+});
+
+test('opening an old ticket does not replay the print', async () => {
+  const m = await kx();
+  ui(m.id);
+  await screen.findByRole('heading', { name: 'Kaadhal Express' });
+  expect(screen.queryByText('Added to your wall')).not.toBeInTheDocument();
+  expect(screen.getByRole('article')).not.toHaveClass('printing');
+});

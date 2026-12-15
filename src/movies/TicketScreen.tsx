@@ -1,20 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getMovie, restoreMovie, softDeleteMovie } from '../db/movies';
 import { entriesForMovie } from '../db/diary';
 import { useBlobUrl } from '../db/blobs';
 import { formatDate, weekday } from '../lib/dates';
 import { useUndoToast } from '../components/toast';
 import TitleCard from './TitleCard';
-
-export function firstLine(text: string): string {
-  return text.split('\n').find((l) => l.trim())?.trim() ?? '';
-}
+import { firstLine } from '../lib/text';
 
 export default function TicketScreen() {
   const { id = '' } = useParams();
   const nav = useNavigate();
   const undo = useUndoToast();
+  const fresh = (useLocation().state as { fresh?: boolean } | null)?.fresh === true;
   const movie = useLiveQuery(() => getMovie(id).then((m) => m ?? null), [id]);
   const entries = useLiveQuery(() => entriesForMovie(id), [id]) ?? [];
   const poster = useBlobUrl(movie?.posterId);
@@ -38,7 +36,8 @@ export default function TicketScreen() {
   return (
     <section className="screen narrow">
       <Link to="/movies" className="back">← Movies</Link>
-      <article className={`ticket ${movie.venue}`}>
+      {fresh && <p className="printed" role="status">Added to your wall</p>}
+      <article className={`ticket ${movie.venue}${fresh ? ' printing' : ''}`}>
         <div className="ticket-poster">
           {poster ? <img src={poster} alt={`Poster of ${movie.title}`} /> : <TitleCard title={movie.title} venue={movie.venue} />}
         </div>

@@ -1,0 +1,55 @@
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { resetDb } from '../test/resetDb';
+import { addMovie } from '../db/movies';
+import { addEntry } from '../db/diary';
+import { setName } from '../lib/profile';
+import Home from './Home';
+
+beforeEach(async () => {
+  await resetDb();
+  localStorage.clear();
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-15T15:30:00Z')); // 21:00 IST
+});
+afterEach(() => vi.useRealTimers());
+
+const ui = () => render(<MemoryRouter><Home /></MemoryRouter>);
+
+test('greets by time of day and offers the two quick actions', async () => {
+  ui();
+  expect(await screen.findByRole('heading', { level: 1, name: 'Good evening' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Log a movie' })).toHaveAttribute('href', '/movies/new');
+  expect(screen.getByRole('link', { name: 'Write today' })).toHaveAttribute('href', '/diary/new');
+  expect(screen.getByRole('link', { name: /Vision board/ })).toHaveAttribute('href', '/vision');
+});
+
+test('uses her name when set', async () => {
+  setName('Janani');
+  ui();
+  expect(await screen.findByRole('heading', { level: 1, name: 'Good evening, Janani' })).toBeInTheDocument();
+});
+
+test('shows the latest movie, this month so far, and on-this-day memories', async () => {
+  const last = await addMovie({ title: 'Salt Road', watchedOn: '2025-12-15', venue: 'theatre', place: 'PVR' });
+  await addMovie({ title: 'Paper Moons', watchedOn: '2026-12-13', venue: 'streaming', place: 'Netflix' });
+  await addMovie({ title: 'Kaadhal Express', watchedOn: '2026-12-14', venue: 'theatre', place: 'INOX' });
+  await addEntry({ date: '2024-12-15', title: 'Birthday dinner', body: 'x', photoIds: [] });
+  ui();
+  const latest = await screen.findByRole('region', { name: 'Latest movie' });
+  expect(within(latest).getByText('Kaadhal Express', { selector: '.hero-title' })).toBeInTheDocument();
+  const month = screen.getByRole('region', { name: 'December so far' });
+  expect(within(month).getByText('2').nextSibling).toHaveTextContent('films');
+  const memories = screen.getByRole('region', { name: 'On this day' });
+  expect(within(memories).getByRole('link', { name: /Salt Road/ })).toHaveAttribute('href', `/movies/${last.id}`);
+  expect(within(memories).getByText(/1 year ago/)).toBeInTheDocument();
+  expect(within(memories).getByRole('link', { name: /Birthday dinner/ })).toBeInTheDocument();
+  expect(within(memories).getByText(/2 years ago/)).toBeInTheDocument();
+});
+
+test('no memories → that section is not shown', async () => {
+  await addMovie({ title: 'Paper Moons', watchedOn: '2026-12-13', venue: 'streaming', place: 'Netflix' });
+  ui();
+  await screen.findByRole('region', { name: 'Latest movie' });
+  expect(screen.queryByRole('region', { name: 'On this day' })).not.toBeInTheDocument();
+});
