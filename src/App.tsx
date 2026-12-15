@@ -7,6 +7,8 @@ import AddMovieScreen from './movies/AddMovieScreen';
 import PosterWall from './movies/PosterWall';
 import TicketScreen from './movies/TicketScreen';
 import { ToastProvider } from './components/toast';
+import DiaryList from './diary/DiaryList';
+import EntryEditor from './diary/EntryEditor';
 import EditMovieScreen from './movies/EditMovieScreen';
 
 const STORAGE_MSG = "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.";
@@ -51,9 +53,9 @@ function Shell() {
           <Route path="/movies/new" element={<AddMovieScreen />} />
           <Route path="/movies/:id" element={<TicketScreen />} />
           <Route path="/movies/:id/edit" element={<EditMovieScreen />} />
-          <Route path="/diary" element={<Stub title="Diary" />} />
-          <Route path="/diary/new" element={<Stub title="New entry" />} />
-          <Route path="/diary/:id" element={<Stub title="Entry" />} />
+          <Route path="/diary" element={<DiaryList />} />
+          <Route path="/diary/new" element={<EntryEditor key="new" />} />
+          <Route path="/diary/:id" element={<EntryEditor />} />
           <Route path="/vision" element={<VisionSoon />} />
           <Route path="/settings" element={<Stub title="Settings" />} />
         </Routes>
