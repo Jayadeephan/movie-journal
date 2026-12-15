@@ -12,6 +12,11 @@ const tabs = [
     icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 5v14M17 5v14M3 12h4M17 12h4" /></>,
   },
   {
+    to: '/series',
+    label: 'Series',
+    icon: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M8 2l4 4 4-4M8 22h8" /></>,
+  },
+  {
     to: '/diary',
     label: 'Diary',
     icon: <><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M9 9h6M9 13h6" /></>,

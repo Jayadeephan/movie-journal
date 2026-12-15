@@ -6,13 +6,15 @@ import { putBlob } from '../db/blobs';
 import { compressImage } from '../lib/image';
 import { todayLocal } from '../lib/dates';
 import { useUndoToast } from '../components/toast';
-import MoviePicker from './MoviePicker';
+import LinkPicker from './LinkPicker';
+import { useSeries } from '../db/series';
+import { seasonLabel } from '../lib/series';
 import PhotoStrip from './PhotoStrip';
 
 const MAX_PHOTOS = 4;
 const SAVE_AFTER_MS = 800;
 
-type Draft = Pick<EntryInput, 'date' | 'body' | 'photoIds'> & { title: string; movieId?: string };
+type Draft = Pick<EntryInput, 'date' | 'body' | 'photoIds'> & { title: string; movieId?: string; seriesId?: string };
 
 export default function EntryEditor() {
   const { id: routeId } = useParams();
@@ -20,6 +22,7 @@ export default function EntryEditor() {
   const nav = useNavigate();
   const undo = useUndoToast();
   const movies = useMovies() ?? [];
+  const allSeries = useSeries() ?? [];
 
   const [draft, setDraft] = useState<Draft>({
     date: todayLocal(),
@@ -27,6 +30,7 @@ export default function EntryEditor() {
     body: '',
     photoIds: [],
     movieId: params.get('movie') ?? undefined,
+    seriesId: params.get('movie') ? undefined : params.get('series') ?? undefined,
   });
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>(routeId ? 'loading' : 'ready');
   const [savedId, setSavedId] = useState<string | undefined>(routeId);
@@ -45,7 +49,7 @@ export default function EntryEditor() {
     if (!routeId) return;
     getEntry(routeId).then((e) => {
       if (!e || e.deletedAt) return setStatus('missing');
-      setDraft({ date: e.date, title: e.title ?? '', body: e.body, photoIds: e.photoIds, movieId: e.movieId });
+      setDraft({ date: e.date, title: e.title ?? '', body: e.body, photoIds: e.photoIds, movieId: e.movieId, seriesId: e.seriesId });
       setStatus('ready');
     });
   }, [routeId]);
@@ -57,7 +61,7 @@ export default function EntryEditor() {
       if (!dirty.current) return;
       dirty.current = false;
       const d = latest.current;
-      const input: EntryInput = { date: d.date, title: d.title.trim() || undefined, body: d.body, photoIds: d.photoIds, movieId: d.movieId };
+      const input: EntryInput = { date: d.date, title: d.title.trim() || undefined, body: d.body, photoIds: d.photoIds, movieId: d.movieId, seriesId: d.seriesId };
       try {
         if (idRef.current) {
           await updateEntry(idRef.current, input);
@@ -132,7 +136,13 @@ export default function EntryEditor() {
     );
   }
 
-  const linked = movies.find((m) => m.id === draft.movieId);
+  const linkedMovie = movies.find((m) => m.id === draft.movieId);
+  const linkedSeries = allSeries.find((s) => s.id === draft.seriesId);
+  const linked = linkedMovie
+    ? linkedMovie.title
+    : linkedSeries
+      ? [linkedSeries.title, seasonLabel(linkedSeries)].filter(Boolean).join(' · ')
+      : null;
 
   return (
     <section className="screen narrow">
@@ -161,13 +171,13 @@ export default function EntryEditor() {
 
       {linked ? (
         <div className="linked-chip">
-          <span>{linked.title}</span>
-          <button type="button" className="chip" onClick={() => change({ movieId: undefined })}>Remove link</button>
+          <span>{linked}</span>
+          <button type="button" className="chip" onClick={() => change({ movieId: undefined, seriesId: undefined })}>Remove link</button>
         </div>
       ) : picking ? (
-        <MoviePicker
-          onPick={(id) => {
-            change({ movieId: id });
+        <LinkPicker
+          onPick={(link) => {
+            change({ movieId: link.movieId, seriesId: link.seriesId });
             setPicking(false);
           }}
           onClose={() => setPicking(false)}
@@ -180,7 +190,7 @@ export default function EntryEditor() {
 
       <div className="actions">
         {!linked && !picking && (
-          <button type="button" className="btn ghost" onClick={() => setPicking(true)}>Link a movie</button>
+          <button type="button" className="btn ghost" onClick={() => setPicking(true)}>Link a movie or series</button>
         )}
         <label className="btn ghost file-btn">
           Add photos

@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { resetDb } from '../test/resetDb';
 import { addMovie } from '../db/movies';
 import { addEntry } from '../db/diary';
+import { addSeries } from '../db/series';
 import { setName } from '../lib/profile';
 import Home from './Home';
 
@@ -52,4 +53,21 @@ test('no memories → that section is not shown', async () => {
   ui();
   await screen.findByRole('region', { name: 'Latest movie' });
   expect(screen.queryByRole('region', { name: 'On this day' })).not.toBeInTheDocument();
+});
+
+test('currently watching lists shows in progress, and on this day includes finished seasons', async () => {
+  const w = await addSeries({ title: 'Panchayat', season: 3, place: 'Prime Video', startedOn: '2026-12-01', status: 'watching' });
+  const old = await addSeries({ title: 'Kota Factory', season: 2, place: 'Netflix', startedOn: '2025-11-20', finishedOn: '2025-12-15', status: 'finished' });
+  ui();
+  const now = await screen.findByRole('region', { name: 'Currently watching' });
+  expect(within(now).getByRole('link', { name: /Panchayat/ })).toHaveAttribute('href', `/series/${w.id}`);
+  const memories = screen.getByRole('region', { name: 'On this day' });
+  expect(within(memories).getByRole('link', { name: /Kota Factory · Season 2/ })).toHaveAttribute('href', `/series/${old.id}`);
+});
+
+test('currently watching is hidden when nothing is in progress', async () => {
+  await addMovie({ title: 'Paper Moons', watchedOn: '2026-12-13', venue: 'streaming', place: 'Netflix' });
+  ui();
+  await screen.findByRole('region', { name: 'Latest movie' });
+  expect(screen.queryByRole('region', { name: 'Currently watching' })).not.toBeInTheDocument();
 });

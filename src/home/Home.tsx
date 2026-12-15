@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useMovies } from '../db/movies';
 import { useEntries } from '../db/diary';
+import { useSeries } from '../db/series';
+import { watchingNow } from '../lib/series';
+import SeriesCard from '../series/SeriesCard';
 import { useBlobUrl } from '../db/blobs';
 import { byNewest } from '../lib/order';
 import { monthKey, parseLocal, todayLocal } from '../lib/dates';
@@ -36,6 +39,7 @@ const yearsAgo = (n: number) => (n === 1 ? '1 year ago' : `${n} years ago`);
 export default function Home() {
   const movies = useMovies();
   const entries = useEntries();
+  const series = useSeries();
   const today = todayLocal();
   const name = getName();
   const hello = name ? `${greeting()}, ${name}` : greeting();
@@ -43,7 +47,8 @@ export default function Home() {
   const monthName = parseLocal(today).toLocaleDateString('en-GB', { month: 'long' });
 
   const latest = movies ? [...movies].sort(byNewest)[0] : undefined;
-  const memories = movies && entries ? onThisDay(movies, entries, today) : [];
+  const memories = movies && entries ? onThisDay(movies, entries, today, series ?? []) : [];
+  const watching = series ? watchingNow(series) : [];
   const recap = movies ? monthRecap(movies, monthKey(today)) : null;
 
   return (
@@ -78,16 +83,27 @@ export default function Home() {
         </section>
       )}
 
+      {watching.length > 0 && (
+        <section aria-labelledby="h-watching" className="home-block">
+          <h2 id="h-watching">Currently watching</h2>
+          <ul className="shelf-row">
+            {watching.map((s) => (
+              <li key={s.id}><SeriesCard series={s} /></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {memories.length > 0 && (
         <section aria-labelledby="h-otd" className="home-block">
           <h2 id="h-otd">On this day</h2>
           <ul className="memories">
             {memories.map((m) => (
               <li key={`${m.kind}-${m.id}`}>
-                <Link to={m.kind === 'movie' ? `/movies/${m.id}` : `/diary/${m.id}`} className={`memory ${m.kind}`}>
+                <Link to={m.kind === 'movie' ? `/movies/${m.id}` : m.kind === 'series' ? `/series/${m.id}` : `/diary/${m.id}`} className={`memory ${m.kind}`}>
                   <span className="memory-when">{yearsAgo(m.yearsAgo)}</span>
                   <span className="memory-title">{m.title}</span>
-                  <span className="memory-kind">{m.kind === 'movie' ? 'You watched' : 'You wrote'}</span>
+                  <span className="memory-kind">{m.kind === 'movie' ? 'You watched' : m.kind === 'series' ? 'You finished' : 'You wrote'}</span>
                 </Link>
               </li>
             ))}

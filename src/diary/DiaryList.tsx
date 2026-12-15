@@ -4,17 +4,20 @@ import { useMovies } from '../db/movies';
 import { useBlobUrl } from '../db/blobs';
 import { formatDate, weekday } from '../lib/dates';
 import { firstLine } from '../lib/text';
-import type { Movie } from '../types';
+import type { Venue } from '../types';
+import { useSeries } from '../db/series';
+import { seasonLabel } from '../lib/series';
 import { EmptyPage } from '../components/Illustrations';
 
-function Thumb({ movie }: { movie: Movie }) {
-  const url = useBlobUrl(movie.posterId);
-  return url ? <img className="entry-thumb" src={url} alt="" /> : <span className={`entry-thumb ${movie.venue}`} aria-hidden="true" />;
+function Thumb({ posterId, venue }: { posterId?: string; venue: Venue }) {
+  const url = useBlobUrl(posterId);
+  return url ? <img className="entry-thumb" src={url} alt="" /> : <span className={`entry-thumb ${venue}`} aria-hidden="true" />;
 }
 
 export default function DiaryList() {
   const entries = useEntries();
   const movies = useMovies() ?? [];
+  const series = useSeries() ?? [];
   if (!entries) return null;
   if (entries.length === 0) {
     return (
@@ -32,15 +35,18 @@ export default function DiaryList() {
       <ul className="entries">
         {entries.map((e) => {
           const m = movies.find((x) => x.id === e.movieId);
+          const s = series.find((x) => x.id === e.seriesId);
+          const linkTitle = m ? m.title : s ? [s.title, seasonLabel(s)].filter(Boolean).join(' · ') : null;
           return (
             <li key={e.id}>
               <Link to={`/diary/${e.id}`} className="entry">
                 <span className="entry-text">
                   <span className="entry-date">{formatDate(e.date)} · {weekday(e.date)}</span>
                   <span className="entry-line">{e.title || firstLine(e.body) || 'Photos'}</span>
-                  {m && <span className="entry-movie">{m.title}</span>}
+                  {linkTitle && <span className="entry-movie">{linkTitle}</span>}
                 </span>
-                {m && <Thumb movie={m} />}
+                {m && <Thumb posterId={m.posterId} venue={m.venue} />}
+                {s && <Thumb posterId={s.posterId} venue="streaming" />}
               </Link>
             </li>
           );

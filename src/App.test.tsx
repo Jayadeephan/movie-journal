@@ -1,12 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('shows four tabs and opens Home by default', () => {
+test('shows five tabs and opens Home by default', () => {
   render(<App />);
   expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
-  expect(screen.getByRole('link', { name: 'Movies' })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Diary' })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Vision' })).toBeInTheDocument();
+  const tabs = screen.getByRole('navigation', { name: 'Sections' });
+  expect([...tabs.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Home', 'Movies', 'Series', 'Diary', 'Vision']);
 });
 
 test('settings is reachable', () => {

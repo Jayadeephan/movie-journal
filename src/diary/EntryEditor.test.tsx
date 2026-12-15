@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { resetDb } from '../test/resetDb';
 import { addMovie } from '../db/movies';
+import { addSeries } from '../db/series';
 import { addEntry, getEntry, listEntries } from '../db/diary';
 import { ToastProvider } from '../components/toast';
 import EntryEditor from './EntryEditor';
@@ -72,10 +73,10 @@ test('movie picker lists her movies newest first and filters by title', async ()
   await addMovie({ title: 'Paper Moons', watchedOn: '2026-12-13', venue: 'streaming', place: 'Netflix' });
   const u = userEvent.setup();
   ui('/diary/new');
-  await u.click(screen.getByRole('button', { name: 'Link a movie' }));
+  await u.click(screen.getByRole('button', { name: 'Link a movie or series' }));
   const opts = await screen.findAllByRole('button', { name: /Film|Moons/ });
   expect(opts.map((b) => b.textContent)).toEqual([expect.stringContaining('Paper Moons'), expect.stringContaining('Older Film')]);
-  await u.type(screen.getByLabelText('Search your movies'), 'older');
+  await u.type(screen.getByLabelText('Search your movies and series'), 'older');
   expect(screen.queryByRole('button', { name: /Paper Moons/ })).not.toBeInTheDocument();
   await u.click(screen.getByRole('button', { name: /Older Film/ }));
   expect(screen.getByText('Older Film')).toBeInTheDocument();
@@ -114,4 +115,27 @@ test('a failed save is shown and later saves still happen', async () => {
   await waitFor(async () => expect((await getEntry(e.id))?.body).toBe('Start one two'), { timeout: 2500 });
   expect(screen.queryByText(/Couldn't save/)).not.toBeInTheDocument();
   put.mockRestore();
+});
+
+test('linking a series replaces a movie link', async () => {
+  const m = await addMovie({ title: 'Paper Moons', watchedOn: '2026-12-13', venue: 'streaming', place: 'Netflix' });
+  const sr = await addSeries({ title: 'Panchayat', season: 3, place: 'Prime Video', startedOn: '2026-12-01', status: 'watching' });
+  const u = userEvent.setup();
+  ui(`/diary/new?movie=${m.id}`);
+  await u.type(screen.getByLabelText('Write'), 'Hello');
+  await u.click(screen.getByRole('button', { name: 'Remove link' }));
+  await u.click(screen.getByRole('button', { name: 'Link a movie or series' }));
+  await u.click(await screen.findByRole('button', { name: /Panchayat/ }));
+  expect(screen.getByText('Panchayat · Season 3')).toBeInTheDocument();
+  await waitFor(async () => {
+    const [e] = await listEntries();
+    expect(e.seriesId).toBe(sr.id);
+    expect(e.movieId).toBeUndefined();
+  }, { timeout: 3000 });
+});
+
+test('?series= pre-links the series', async () => {
+  const sr = await addSeries({ title: 'Panchayat', place: 'Prime Video', startedOn: '2026-12-01', status: 'watching' });
+  ui(`/diary/new?series=${sr.id}`);
+  expect(await screen.findByText('Panchayat')).toBeInTheDocument();
 });

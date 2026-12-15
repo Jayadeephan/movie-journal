@@ -14,6 +14,10 @@ import SettingsScreen from './settings/SettingsScreen';
 import PinGate from './components/PinGate';
 import EditMovieScreen from './movies/EditMovieScreen';
 import Home from './home/Home';
+import SeriesWall from './series/SeriesWall';
+import AddSeriesScreen from './series/AddSeriesScreen';
+import SeriesTicket from './series/SeriesTicket';
+import EditSeriesScreen from './series/EditSeriesScreen';
 import { EmptyBoard } from './components/Illustrations';
 
 const SCREEN_MSG = "Something went wrong on this screen. Your journal is safe: open another tab and come back.";
@@ -53,6 +57,10 @@ function Shell() {
           <Route path="/movies/new" element={<AddMovieScreen />} />
           <Route path="/movies/:id" element={<TicketScreen />} />
           <Route path="/movies/:id/edit" element={<EditMovieScreen />} />
+          <Route path="/series" element={<SeriesWall />} />
+          <Route path="/series/new" element={<AddSeriesScreen />} />
+          <Route path="/series/:id" element={<SeriesTicket />} />
+          <Route path="/series/:id/edit" element={<EditSeriesScreen />} />
           <Route path="/diary" element={<DiaryList />} />
           <Route path="/diary/new" element={<EntryEditor key="new" />} />
           <Route path="/diary/:id" element={<EntryEditor />} />

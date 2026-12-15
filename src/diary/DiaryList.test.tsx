@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { resetDb } from '../test/resetDb';
 import { addMovie } from '../db/movies';
+import { addSeries } from '../db/series';
 import { addEntry } from '../db/diary';
 import DiaryList from './DiaryList';
 
@@ -27,4 +28,12 @@ test('list shows date, weekday, title or first line, and the linked movie', asyn
   expect(links[1]).toHaveTextContent("Couldn't stop thinking");
   expect(links[1]).not.toHaveTextContent('more');
   expect(links[1]).toHaveTextContent('Paper Moons');
+});
+
+test('shows the linked series', async () => {
+  const sr = await addSeries({ title: 'Panchayat', season: 3, place: 'Prime Video', startedOn: '2026-12-01', status: 'watching' });
+  await addEntry({ date: '2026-12-13', body: 'Pradhan ji', photoIds: [], seriesId: sr.id });
+  ui();
+  const [link] = await screen.findAllByRole('link', { name: /2026/ });
+  expect(link).toHaveTextContent('Panchayat · Season 3');
 });
