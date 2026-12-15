@@ -47,7 +47,8 @@ test('Finished button finishes it today and the buttons go away', async () => {
   const u = userEvent.setup();
   ui(s.id);
   await u.click(await screen.findByRole('button', { name: 'Finished' }));
-  expect(await screen.findByText('Started 02-12-2026 · Finished 15-12-2026')).toBeInTheDocument();
+  expect(await screen.findByText('Finished 15-12-2026')).toBeInTheDocument();
+  expect(screen.getByText('Started 02-12-2026')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Dropped' })).not.toBeInTheDocument();
   expect((await getSeries(s.id))?.status).toBe('finished');
 });
@@ -57,7 +58,7 @@ test('Dropped shows when she stopped', async () => {
   const u = userEvent.setup();
   ui(s.id);
   await u.click(await screen.findByRole('button', { name: 'Dropped' }));
-  expect(await screen.findByText('Started 02-12-2026 · Stopped 15-12-2026')).toBeInTheDocument();
+  expect(await screen.findByText('Stopped 15-12-2026')).toBeInTheDocument();
 });
 
 test('delete offers undo and goes back', async () => {

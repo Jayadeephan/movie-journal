@@ -10,10 +10,11 @@ import { useUndoToast } from '../components/toast';
 import TitleCard from '../movies/TitleCard';
 import type { Series } from '../types';
 
-function datesLine(s: Series): string {
-  if (s.status === 'watching' || !s.finishedOn) return `Watching since ${formatDate(s.startedOn)}`;
+/** One short line per date, so a date never breaks across lines on a phone. */
+function dateLines(s: Series): string[] {
+  if (s.status === 'watching' || !s.finishedOn) return [`Watching since ${formatDate(s.startedOn)}`];
   const verb = s.status === 'dropped' ? 'Stopped' : 'Finished';
-  return `Started ${formatDate(s.startedOn)} · ${verb} ${formatDate(s.finishedOn)}`;
+  return [`Started ${formatDate(s.startedOn)}`, `${verb} ${formatDate(s.finishedOn)}`];
 }
 
 export default function SeriesTicket() {
@@ -58,7 +59,7 @@ export default function SeriesTicket() {
             {series.note ? <p className="ticket-note">{series.note}</p> : null}
           </div>
           <div className="ticket-stub">
-            <span className="stub-date">{datesLine(series)}</span>
+            {dateLines(series).map((l) => <span key={l} className="stub-date nowrap">{l}</span>)}
             <span className="stub-place">{series.place}</span>
             <span className="stub-venue">{series.status === 'dropped' ? 'Dropped' : series.status === 'finished' ? 'Finished' : 'Watching'}</span>
           </div>

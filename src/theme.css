@@ -74,7 +74,7 @@ input, textarea, select { font-size: 16px; }
 }
 .tab {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  min-width: 64px; min-height: 44px; padding: 4px 10px; border-radius: 14px;
+  min-width: 56px; min-height: 44px; padding: 4px 8px; border-radius: 14px;
   font-size: 12px; color: var(--muted); text-decoration: none;
   transition: color .2s, background-color .2s;
 }
@@ -236,6 +236,7 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .ticket.theatre .ticket-stub { background: var(--coral); }
 .ticket.streaming .ticket-stub { background: var(--teal); }
 .stub-date { font-weight: 700; }
+.nowrap { white-space: nowrap; }
 .stub-place { font: 800 24px/1.05 var(--display); overflow-wrap: anywhere; }
 .stub-venue { font-size: 13px; }
 .linked { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
@@ -361,3 +362,27 @@ textarea.page, .page {
   .home-head, .quick { grid-column: 1 / -1; }
   .quick { grid-template-columns: repeat(2, minmax(0, 280px)); }
 }
+
+/* Series */
+.seg.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg button[aria-pressed='true'].watching { background: var(--teal); color: #0d2420; }
+.seg button[aria-pressed='true'].finished { background: var(--coral); color: #1d0a0d; }
+.seg button[aria-pressed='true'].dropped { background: var(--line); color: var(--ink); }
+.season-input { max-width: 220px; }
+.shelf { display: flex; flex-direction: column; gap: 12px; }
+.shelf > h2 { font-size: 15px; font-family: var(--body); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.shelf-row {
+  list-style: none; margin: 0 -16px; padding: 4px 16px 12px; display: flex; gap: 16px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px;
+}
+.shelf-row > li { flex: 0 0 min(42%, 190px); scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; }
+.btn.small { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.poster-card.dropped .poster { opacity: .45; filter: grayscale(.5); }
+.dropped-tag {
+  position: absolute; top: 10px; right: -4px; z-index: 1; padding: 4px 10px; border-radius: 4px 0 0 4px;
+  font: 700 12px/1 var(--body); letter-spacing: .08em; text-transform: uppercase;
+  background: var(--paper); color: var(--maroon); box-shadow: 0 3px 8px rgba(0,0,0,.3);
+}
+.ticket-season { margin: 0; font: 800 18px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #14514a; }
+.ticket.dropped .ticket-poster { opacity: .55; filter: grayscale(.5); }
+@media (min-width: 600px) { .shelf-row > li { flex-basis: 180px; } }

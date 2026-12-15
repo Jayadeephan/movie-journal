@@ -103,7 +103,7 @@ export default function SeriesForm({ initial, onSaved }: Props) {
       />
       <div className="field">
         <label htmlFor="sf-season" className="label">Season</label>
-        <input id="sf-season" className="input season-input" inputMode="numeric" placeholder="Leave empty for a miniseries" value={season} onChange={(e) => setSeason(e.target.value)} />
+        <input id="sf-season" className="input season-input" inputMode="numeric" placeholder="Empty for a miniseries" value={season} onChange={(e) => setSeason(e.target.value)} />
       </div>
       <div className="field">
         <label htmlFor="sf-place" className="label">Service</label>
