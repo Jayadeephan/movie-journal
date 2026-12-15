@@ -142,3 +142,28 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .result { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; }
 .result:hover { background: var(--line); }
 .result img, .result-blank { width: 40px; height: 60px; border-radius: 4px; object-fit: cover; flex: none; background: var(--line); }
+
+/* Poster wall */
+.wall-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.year-switch { display: flex; gap: 4px; }
+.year-switch .icon-btn { font-size: 28px; line-height: 1; color: var(--ink); background: var(--surface); }
+.year-switch .icon-btn:disabled { opacity: .3; }
+.stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stats li { background: var(--surface); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; }
+.stat-value { font: 800 30px/1 var(--display); color: var(--accent); overflow-wrap: anywhere; }
+.stat-label { font-size: 13px; color: var(--muted); }
+.month { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.month-head { display: flex; align-items: baseline; justify-content: space-between; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+@media (min-width: 768px) { .wall { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; } }
+.poster-card { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; }
+.poster { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 14px rgba(0,0,0,.3); background: var(--surface); }
+.poster img { width: 100%; height: 100%; object-fit: cover; }
+.date-chip { position: absolute; top: 6px; left: 6px; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; }
+.venue-dot { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(0,0,0,.4); }
+.venue-dot.theatre { background: var(--coral); }
+.venue-dot.streaming { background: var(--teal); }
+.poster-place { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-card { width: 100%; height: 100%; display: flex; align-items: flex-end; padding: 10px; font: 800 19px/1.05 var(--display); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.title-card.theatre { background: linear-gradient(160deg, #ff8a6b, #8c2b1c); }
+.title-card.streaming { background: linear-gradient(160deg, #5fc9b8, #14514a); }

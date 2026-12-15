@@ -4,6 +4,7 @@ import TabBar from './components/TabBar';
 import StorageBanner from './components/StorageBanner';
 import { openDb, requestPersist } from './db/db';
 import AddMovieScreen from './movies/AddMovieScreen';
+import PosterWall from './movies/PosterWall';
 import EditMovieScreen from './movies/EditMovieScreen';
 
 const STORAGE_MSG = "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.";
@@ -44,7 +45,7 @@ function Shell() {
       <main className="content">
         <Routes>
           <Route path="/" element={<Navigate to="/movies" replace />} />
-          <Route path="/movies" element={<Stub title="Movies" />} />
+          <Route path="/movies" element={<PosterWall />} />
           <Route path="/movies/new" element={<AddMovieScreen />} />
           <Route path="/movies/:id" element={<Stub title="Movie" />} />
           <Route path="/movies/:id/edit" element={<EditMovieScreen />} />

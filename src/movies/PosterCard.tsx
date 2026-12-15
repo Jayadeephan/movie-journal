@@ -1,0 +1,23 @@
+import { Link } from 'react-router-dom';
+import type { Movie } from '../types';
+import { useBlobUrl } from '../db/blobs';
+import { parseLocal } from '../lib/dates';
+import TitleCard from './TitleCard';
+
+export function shortDate(iso: string): string {
+  return parseLocal(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+}
+
+export default function PosterCard({ movie }: { movie: Movie }) {
+  const url = useBlobUrl(movie.posterId);
+  return (
+    <Link to={`/movies/${movie.id}`} className="poster-card" aria-label={`${movie.title}, ${shortDate(movie.watchedOn)}, ${movie.place}`}>
+      <div className="poster">
+        {url ? <img src={url} alt="" /> : <TitleCard title={movie.title} venue={movie.venue} />}
+        <span className="date-chip">{shortDate(movie.watchedOn)}</span>
+        <span className={`venue-dot ${movie.venue}`} aria-hidden="true" />
+      </div>
+      <span className="poster-place">{movie.place}</span>
+    </Link>
+  );
+}
