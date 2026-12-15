@@ -1,8 +1,8 @@
-import type { DiaryEntry, Movie } from '../types';
+import type { DiaryEntry, Movie, Series } from '../types';
 import { db, type StoredBlob } from '../db/db';
 
 const APP = 'movie-journal';
-const VERSION = 1;
+const VERSION = 2;
 const NOT_BACKUP = "This isn't a journal backup file";
 
 interface BackupFile {
@@ -11,6 +11,8 @@ interface BackupFile {
   exportedAt: string;
   movies: Movie[];
   diary: DiaryEntry[];
+  /** Absent in version 1 files. */
+  series?: Series[];
   blobs: { id: string; type: string; base64: string; createdAt?: string }[];
 }
 
@@ -30,13 +32,14 @@ function fromBase64(b64: string): ArrayBuffer {
 
 /** Everything, soft-deleted rows included, so a restore (or later a sync) knows what was removed. */
 export async function exportAll(): Promise<Blob> {
-  const [movies, diary, blobs] = await Promise.all([db.movies.toArray(), db.diary.toArray(), db.blobs.toArray()]);
+  const [movies, diary, series, blobs] = await Promise.all([db.movies.toArray(), db.diary.toArray(), db.series.toArray(), db.blobs.toArray()]);
   const file: BackupFile = {
     app: APP,
     version: VERSION,
     exportedAt: new Date().toISOString(),
     movies,
     diary,
+    series,
     blobs: blobs.map((b) => ({ id: b.id, type: b.type, base64: toBase64(b.bytes), createdAt: b.createdAt })),
   };
   return new Blob([JSON.stringify(file)], { type: 'application/json' });
@@ -60,18 +63,31 @@ const isEntry = (r: unknown): r is DiaryEntry => {
   return str(e.body) && str(e.createdAt) && str(e.date) && ISO_DAY.test(e.date) && Array.isArray(e.photoIds) && e.photoIds.every(str);
 };
 
+const isSeries = (r: unknown): r is Series => {
+  if (!isRow(r)) return false;
+  const s = r as unknown as Series;
+  return (
+    str(s.title) && str(s.place) && str(s.createdAt) && str(s.startedOn) && ISO_DAY.test(s.startedOn) &&
+    (s.finishedOn === undefined || (str(s.finishedOn) && ISO_DAY.test(s.finishedOn))) &&
+    (s.status === 'watching' || s.status === 'finished' || s.status === 'dropped') &&
+    (s.season === undefined || typeof s.season === 'number')
+  );
+};
+
 function validate(data: unknown): BackupFile {
   const f = data as BackupFile;
   if (!f || typeof f !== 'object' || f.app !== APP) throw new Error(NOT_BACKUP);
-  if (f.version !== VERSION) throw new Error('This backup is from a newer version of the app. Update the app, then try again.');
+  if (f.version !== 1 && f.version !== VERSION) throw new Error('This backup is from a newer version of the app. Update the app, then try again.');
   if (!Array.isArray(f.movies) || !Array.isArray(f.diary) || !Array.isArray(f.blobs)) throw new Error(NOT_BACKUP);
-  if (!f.movies.every(isMovie) || !f.diary.every(isEntry)) throw new Error('This backup file is damaged.');
+  if (f.series === undefined) f.series = [];
+  if (!Array.isArray(f.series)) throw new Error(NOT_BACKUP);
+  if (!f.movies.every(isMovie) || !f.diary.every(isEntry) || !f.series.every(isSeries)) throw new Error('This backup file is damaged.');
   if (!f.blobs.every((b) => b && typeof b.id === 'string' && typeof b.base64 === 'string')) throw new Error('This backup file is damaged.');
   return f;
 }
 
 /** Merge a backup in: a row from the file wins only if it is newer. All or nothing. */
-export async function importAll(file: File): Promise<{ movies: number; entries: number }> {
+export async function importAll(file: File): Promise<{ movies: number; entries: number; series: number }> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(await file.text());
@@ -87,7 +103,8 @@ export async function importAll(file: File): Promise<{ movies: number; entries: 
   }
   let movies = 0;
   let entries = 0;
-  await db.transaction('rw', db.movies, db.diary, db.blobs, async () => {
+  let series = 0;
+  await db.transaction('rw', [db.movies, db.diary, db.series, db.blobs], async () => {
     for (const m of f.movies) {
       const old = await db.movies.get(m.id);
       if (!old || m.updatedAt > old.updatedAt) {
@@ -102,9 +119,16 @@ export async function importAll(file: File): Promise<{ movies: number; entries: 
         entries++;
       }
     }
+    for (const s of f.series ?? []) {
+      const old = await db.series.get(s.id);
+      if (!old || s.updatedAt > old.updatedAt) {
+        await db.series.put(s);
+        series++;
+      }
+    }
     for (const b of blobs) {
       if (!(await db.blobs.get(b.id))) await db.blobs.add(b);
     }
   });
-  return { movies, entries };
+  return { movies, entries, series };
 }

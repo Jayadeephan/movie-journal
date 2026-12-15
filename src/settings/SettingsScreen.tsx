@@ -42,7 +42,7 @@ function Backup() {
     setErr('');
     try {
       const r = await importAll(file);
-      setMsg(`Restored ${r.movies} ${r.movies === 1 ? 'movie' : 'movies'} and ${r.entries} diary ${r.entries === 1 ? 'entry' : 'entries'}.`);
+      setMsg(`Restored ${r.movies} ${r.movies === 1 ? 'movie' : 'movies'}, ${r.series} ${r.series === 1 ? 'season' : 'seasons'} and ${r.entries} diary ${r.entries === 1 ? 'entry' : 'entries'}.`);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     }
