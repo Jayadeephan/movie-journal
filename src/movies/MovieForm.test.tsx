@@ -156,3 +156,18 @@ test('if saving fails she is told and can try again', async () => {
   await waitFor(() => expect(onSaved).toHaveBeenCalled());
   add.mockRestore();
 });
+
+test('choosing Streaming offers the usual services, and tapping one fills Place', async () => {
+  const u = userEvent.setup();
+  ui();
+  expect(screen.queryByRole('button', { name: 'JioHotstar' })).not.toBeInTheDocument();
+  await u.click(screen.getByRole('button', { name: 'Streaming' }));
+  for (const s of ['Netflix', 'Prime Video', 'JioHotstar', 'YouTube', 'SonyLIV', 'ZEE5', 'Sun NXT', 'aha', 'Apple TV+']) {
+    expect(screen.getByRole('button', { name: s })).toBeInTheDocument();
+  }
+  await u.click(screen.getByRole('button', { name: 'JioHotstar' }));
+  expect(screen.getByLabelText('Place')).toHaveValue('JioHotstar');
+  await u.click(screen.getByRole('button', { name: 'Other…' }));
+  expect(screen.getByLabelText('Place')).toHaveValue('');
+  expect(screen.getByLabelText('Place')).toHaveFocus();
+});

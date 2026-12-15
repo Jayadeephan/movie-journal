@@ -23,3 +23,16 @@ test('limited to max and skips deleted', () => {
   expect(r[0]).toBe('Hall 8');
   expect(r).not.toContain('Gone');
 });
+
+test('streaming choices: her recent services first, then the usual Indian services, no duplicates', async () => {
+  const { streamingChoices, STREAMING_SERVICES } = await import('./places');
+  const mine = [
+    movie({ watchedOn: '2026-12-14', venue: 'streaming', place: 'MUBI' }),
+    movie({ watchedOn: '2026-12-10', venue: 'streaming', place: 'netflix' }),
+  ];
+  const c = streamingChoices(mine);
+  expect(c.slice(0, 2)).toEqual(['MUBI', 'netflix']);
+  expect(c.filter((x) => x.toLowerCase() === 'netflix')).toHaveLength(1);
+  for (const s of STREAMING_SERVICES.filter((s) => s !== 'Netflix')) expect(c).toContain(s);
+  expect(streamingChoices([])).toEqual(STREAMING_SERVICES);
+});

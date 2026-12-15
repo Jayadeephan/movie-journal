@@ -217,3 +217,6 @@ span.entry-thumb.streaming { background: linear-gradient(160deg, #5fc9b8, #14514
 .error { color: var(--danger); font-weight: 700; margin: 0; }
 .pin-gate { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px; max-width: 320px; margin: 0 auto; padding: 24px; }
 .pin-input { font-size: 28px; letter-spacing: .4em; text-align: center; }
+.chip[aria-pressed='true'] { border-color: transparent; font-weight: 700; }
+.chips.streaming .chip[aria-pressed='true'] { background: var(--teal); color: #0d2420; }
+.chips.theatre .chip[aria-pressed='true'] { background: var(--coral); color: #1d0a0d; }

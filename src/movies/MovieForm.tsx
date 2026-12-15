@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Movie, Venue } from '../types';
 import { addMovie, updateMovie, useMovies, type MovieInput } from '../db/movies';
 import { putBlob } from '../db/blobs';
 import { downloadPoster, type TmdbResult } from '../lib/tmdb';
-import { recentPlaces } from '../lib/places';
+import { recentPlaces, streamingChoices } from '../lib/places';
 import { todayLocal } from '../lib/dates';
 import TitleSearch from './TitleSearch';
 
@@ -32,7 +32,8 @@ export default function MovieForm({ initial, onSaved }: Props) {
   const [saving, setSaving] = useState(false);
 
   const canSave = title.trim() !== '' && place.trim() !== '' && watchedOn !== '' && !saving;
-  const chips = recentPlaces(movies, venue);
+  const chips = venue === 'streaming' ? streamingChoices(movies) : recentPlaces(movies, venue);
+  const placeInput = useRef<HTMLInputElement>(null);
 
   const [error, setError] = useState('');
 
@@ -101,16 +102,29 @@ export default function MovieForm({ initial, onSaved }: Props) {
         <label htmlFor="mf-place" className="label">Place</label>
         <input
           id="mf-place"
+          ref={placeInput}
           className="input"
           value={place}
           placeholder={venue === 'theatre' ? 'e.g. PVR' : 'e.g. Netflix'}
           onChange={(e) => setPlace(e.target.value)}
         />
         {chips.length > 0 && (
-          <div className="chips">
+          <div className={`chips ${venue}`}>
             {chips.map((c) => (
-              <button type="button" key={c} className="chip" onClick={() => setPlace(c)}>{c}</button>
+              <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>
             ))}
+            {venue === 'streaming' && (
+              <button
+                type="button"
+                className="chip"
+                onClick={() => {
+                  setPlace('');
+                  placeInput.current?.focus();
+                }}
+              >
+                Other…
+              </button>
+            )}
           </div>
         )}
       </div>
