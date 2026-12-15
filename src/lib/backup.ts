@@ -45,12 +45,27 @@ export async function exportAll(): Promise<Blob> {
 const isRow = (r: unknown): r is { id: string; updatedAt: string } =>
   !!r && typeof r === 'object' && typeof (r as { id: unknown }).id === 'string' && typeof (r as { updatedAt: unknown }).updatedAt === 'string';
 
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const str = (v: unknown) => typeof v === 'string';
+
+const isMovie = (r: unknown): r is Movie => {
+  if (!isRow(r)) return false;
+  const m = r as unknown as Movie;
+  return str(m.title) && str(m.place) && str(m.createdAt) && str(m.watchedOn) && ISO_DAY.test(m.watchedOn) && (m.venue === 'theatre' || m.venue === 'streaming');
+};
+
+const isEntry = (r: unknown): r is DiaryEntry => {
+  if (!isRow(r)) return false;
+  const e = r as unknown as DiaryEntry;
+  return str(e.body) && str(e.createdAt) && str(e.date) && ISO_DAY.test(e.date) && Array.isArray(e.photoIds) && e.photoIds.every(str);
+};
+
 function validate(data: unknown): BackupFile {
   const f = data as BackupFile;
   if (!f || typeof f !== 'object' || f.app !== APP) throw new Error(NOT_BACKUP);
   if (f.version !== VERSION) throw new Error('This backup is from a newer version of the app. Update the app, then try again.');
   if (!Array.isArray(f.movies) || !Array.isArray(f.diary) || !Array.isArray(f.blobs)) throw new Error(NOT_BACKUP);
-  if (!f.movies.every(isRow) || !f.diary.every(isRow)) throw new Error('This backup file is damaged.');
+  if (!f.movies.every(isMovie) || !f.diary.every(isEntry)) throw new Error('This backup file is damaged.');
   if (!f.blobs.every((b) => b && typeof b.id === 'string' && typeof b.base64 === 'string')) throw new Error('This backup file is damaged.');
   return f;
 }

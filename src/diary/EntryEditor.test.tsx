@@ -101,3 +101,17 @@ test('delete then undo restores the entry', async () => {
   await u.click(screen.getByRole('button', { name: 'Undo' }));
   expect((await getEntry(e.id))?.deletedAt).toBeUndefined();
 });
+
+test('a failed save is shown and later saves still happen', async () => {
+  const { db } = await import('../db/db');
+  const e = await addEntry({ date: '2026-12-01', body: 'Start', photoIds: [] });
+  const put = vi.spyOn(db.diary, 'put').mockRejectedValueOnce(new Error('quota'));
+  const u = userEvent.setup();
+  ui(`/diary/${e.id}`);
+  await u.type(await screen.findByLabelText('Write'), ' one');
+  expect(await screen.findByText("Couldn't save just now. Your words are still here.", {}, { timeout: 2500 })).toBeInTheDocument();
+  await u.type(screen.getByLabelText('Write'), ' two');
+  await waitFor(async () => expect((await getEntry(e.id))?.body).toBe('Start one two'), { timeout: 2500 });
+  expect(screen.queryByText(/Couldn't save/)).not.toBeInTheDocument();
+  put.mockRestore();
+});

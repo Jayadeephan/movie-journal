@@ -1,4 +1,5 @@
-import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import ScreenBoundary from './components/ScreenBoundary';
 import { useEffect, useState } from 'react';
 import TabBar from './components/TabBar';
 import StorageBanner from './components/StorageBanner';
@@ -13,10 +14,12 @@ import SettingsScreen from './settings/SettingsScreen';
 import PinGate from './components/PinGate';
 import EditMovieScreen from './movies/EditMovieScreen';
 
+const SCREEN_MSG = "Something went wrong on this screen. Your journal is safe: open another tab and come back.";
 const STORAGE_MSG = "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.";
 
 function Shell() {
   const [storageOk, setStorageOk] = useState(true);
+  const { pathname } = useLocation();
   useEffect(() => {
     let live = true;
     openDb().then((r) => {
@@ -41,6 +44,7 @@ function Shell() {
       </header>
       {!storageOk && <StorageBanner reason={STORAGE_MSG} />}
       <main className="content">
+        <ScreenBoundary key={pathname} message={storageOk ? SCREEN_MSG : STORAGE_MSG}>
         <Routes>
           <Route path="/" element={<Navigate to="/movies" replace />} />
           <Route path="/movies" element={<PosterWall />} />
@@ -53,6 +57,7 @@ function Shell() {
           <Route path="/vision" element={<VisionSoon />} />
           <Route path="/settings" element={<SettingsScreen />} />
         </Routes>
+        </ScreenBoundary>
       </main>
       <TabBar />
     </div>

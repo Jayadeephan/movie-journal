@@ -84,9 +84,9 @@ test('picking a result stores tmdbId, year and posterId', async () => {
   await u.type(screen.getByLabelText('Place'), 'INOX');
   await u.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  await waitFor(async () => expect((await listMovies())[0].posterId).toBeTruthy());
   const [m] = await listMovies();
   expect(m).toMatchObject({ tmdbId: 7, year: 2024, title: 'Kaadhal Express' });
-  expect(m.posterId).toBeTruthy();
   expect(downloadPoster).toHaveBeenCalledWith('/p.jpg');
 });
 
@@ -122,4 +122,37 @@ test('edit mode pre-fills fields and calls updateMovie', async () => {
   const all = await listMovies();
   expect(all).toHaveLength(1);
   expect(all[0].note).toBe('Rainy day');
+});
+
+test('a slow poster download does not hold up saving; the poster arrives later', async () => {
+  vi.mocked(searchMovies).mockResolvedValue([{ tmdbId: 7, title: 'Kaadhal Express', year: 2024, posterPath: '/p.jpg' }]);
+  let finish!: (b: Blob) => void;
+  vi.mocked(downloadPoster).mockReturnValue(new Promise<Blob>((r) => (finish = r)));
+  const u = userEvent.setup();
+  const onSaved = vi.fn();
+  ui(onSaved);
+  await u.type(screen.getByLabelText('Title'), 'Kaad');
+  await u.click(await screen.findByRole('button', { name: /Kaadhal Express/ }));
+  await u.type(screen.getByLabelText('Place'), 'INOX');
+  await u.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  expect((await listMovies())[0].posterId).toBeUndefined();
+  finish(new Blob(['p'], { type: 'image/jpeg' }));
+  await waitFor(async () => expect((await listMovies())[0].posterId).toBeTruthy());
+});
+
+test('if saving fails she is told and can try again', async () => {
+  const { db } = await import('../db/db');
+  const add = vi.spyOn(db.movies, 'add').mockRejectedValueOnce(new Error('quota'));
+  const u = userEvent.setup();
+  const onSaved = vi.fn();
+  ui(onSaved);
+  await u.type(screen.getByLabelText('Title'), 'Paper Moons');
+  await u.type(screen.getByLabelText('Place'), 'Netflix');
+  await u.click(screen.getByRole('button', { name: 'Save' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't save. Please try again.");
+  expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+  await u.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  add.mockRestore();
 });

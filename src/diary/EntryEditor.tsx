@@ -32,6 +32,7 @@ export default function EntryEditor() {
   const [savedId, setSavedId] = useState<string | undefined>(routeId);
   const [picking, setPicking] = useState(false);
   const [photoMsg, setPhotoMsg] = useState('');
+  const [saveFailed, setSaveFailed] = useState(false);
 
   const latest = useRef(draft);
   latest.current = draft;
@@ -50,18 +51,25 @@ export default function EntryEditor() {
   }, [routeId]);
 
   // Saves run one after another, so a slow first save can never create the entry twice.
+  // A failed save keeps the draft dirty and the chain alive, so the next save retries it.
   const save = () => {
     chain.current = chain.current.then(async () => {
       if (!dirty.current) return;
       dirty.current = false;
       const d = latest.current;
       const input: EntryInput = { date: d.date, title: d.title.trim() || undefined, body: d.body, photoIds: d.photoIds, movieId: d.movieId };
-      if (idRef.current) {
-        await updateEntry(idRef.current, input);
-      } else if (d.title.trim() || d.body.trim() || d.photoIds.length) {
-        const e = await addEntry(input);
-        idRef.current = e.id;
-        setSavedId(e.id);
+      try {
+        if (idRef.current) {
+          await updateEntry(idRef.current, input);
+        } else if (d.title.trim() || d.body.trim() || d.photoIds.length) {
+          const e = await addEntry(input);
+          idRef.current = e.id;
+          setSavedId(e.id);
+        }
+        setSaveFailed(false);
+      } catch {
+        dirty.current = true;
+        setSaveFailed(true);
       }
     });
     return chain.current;
@@ -166,6 +174,7 @@ export default function EntryEditor() {
         />
       ) : null}
 
+      {saveFailed && <p className="error" role="alert">Couldn't save just now. Your words are still here.</p>}
       <PhotoStrip ids={draft.photoIds} onRemove={(id) => change({ photoIds: draft.photoIds.filter((p) => p !== id) })} />
       {photoMsg && <p className="sub" role="note">{photoMsg}</p>}
 

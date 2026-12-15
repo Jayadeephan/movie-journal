@@ -1,11 +1,36 @@
 import { useState, type ReactNode } from 'react';
-import { hasPin, verifyPin } from '../lib/pin';
+import { clearPin, hasPin, verifyPin } from '../lib/pin';
 
 export default function PinGate({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(() => !hasPin());
   const [pin, setPin] = useState('');
   const [wrong, setWrong] = useState(false);
+  const [forgot, setForgot] = useState(false);
+  const [confirm, setConfirm] = useState('');
   if (open) return <>{children}</>;
+
+  if (forgot) {
+    return (
+      <form
+        className="pin-gate"
+        onSubmit={(e) => {
+          e.preventDefault();
+          clearPin();
+          setOpen(true);
+        }}
+      >
+        <h1>Forgot your PIN?</h1>
+        <p className="sub">
+          Removing the PIN opens the journal straight away. Nothing in it is deleted, and you can set a new PIN in Settings.
+        </p>
+        <label htmlFor="pin-reset" className="label">Type RESET to remove the PIN</label>
+        <input id="pin-reset" className="input" autoComplete="off" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <button className="btn" type="submit" disabled={confirm.trim().toUpperCase() !== 'RESET'}>Remove PIN</button>
+        <button className="btn ghost" type="button" onClick={() => setForgot(false)}>Back</button>
+      </form>
+    );
+  }
+
   return (
     <form
       className="pin-gate"
@@ -33,6 +58,7 @@ export default function PinGate({ children }: { children: ReactNode }) {
       />
       {wrong && <p className="sub" role="alert">Try again</p>}
       <button className="btn" type="submit" disabled={pin.length < 4}>Unlock</button>
+      <button className="btn ghost" type="button" onClick={() => setForgot(true)}>Forgot PIN?</button>
     </form>
   );
 }

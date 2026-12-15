@@ -64,3 +64,17 @@ test('a truncated file rejects and changes nothing', async () => {
   await expect(importAll(textFile(text.slice(0, text.length / 2)))).rejects.toThrow("This isn't a journal backup file");
   expect(await listMovies()).toHaveLength(0);
 });
+
+test('rows missing required fields are rejected so they cannot break the app', async () => {
+  await seed();
+  const now = '2026-12-15T00:00:00.000Z';
+  const bad = [
+    { movies: [{ id: 'x', updatedAt: now, createdAt: now, title: 'No date', venue: 'theatre', place: 'PVR' }], diary: [] },
+    { movies: [{ id: 'x', updatedAt: now, createdAt: now, title: 'T', watchedOn: '2026-12-01', venue: 'moon', place: 'PVR' }], diary: [] },
+    { movies: [], diary: [{ id: 'y', updatedAt: now, createdAt: now, date: '2026-12-01', body: 'hi' }] },
+  ];
+  for (const b of bad) {
+    await expect(importAll(textFile(JSON.stringify({ app: 'movie-journal', version: 1, exportedAt: now, blobs: [], ...b })))).rejects.toThrow('This backup file is damaged.');
+  }
+  expect(await listMovies()).toHaveLength(1);
+});

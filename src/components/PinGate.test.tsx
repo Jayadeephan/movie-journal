@@ -23,3 +23,17 @@ test('blocks content until the right PIN; wrong PIN says try again', async () =>
   await u.click(screen.getByRole('button', { name: 'Unlock' }));
   expect(await screen.findByText('SECRET')).toBeInTheDocument();
 });
+
+test('forgot PIN: typing RESET removes the PIN and opens the journal', async () => {
+  const { hasPin } = await import('../lib/pin');
+  await setPin('2580');
+  const u = userEvent.setup();
+  render(<PinGate><p>SECRET</p></PinGate>);
+  await u.click(screen.getByRole('button', { name: 'Forgot PIN?' }));
+  const remove = screen.getByRole('button', { name: 'Remove PIN' });
+  expect(remove).toBeDisabled();
+  await u.type(screen.getByLabelText('Type RESET to remove the PIN'), 'RESET');
+  await u.click(remove);
+  expect(await screen.findByText('SECRET')).toBeInTheDocument();
+  expect(hasPin()).toBe(false);
+});

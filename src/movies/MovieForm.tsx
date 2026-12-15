@@ -12,6 +12,15 @@ interface Props {
   onSaved(m: Movie): void;
 }
 
+async function attachPoster(movieId: string, posterPath: string) {
+  try {
+    const posterId = await putBlob(await downloadPoster(posterPath));
+    await updateMovie(movieId, { posterId });
+  } catch {
+    /* no poster: the title card stands in */
+  }
+}
+
 export default function MovieForm({ initial, onSaved }: Props) {
   const movies = useMovies() ?? [];
   const [title, setTitle] = useState(initial?.title ?? '');
@@ -25,10 +34,13 @@ export default function MovieForm({ initial, onSaved }: Props) {
   const canSave = title.trim() !== '' && place.trim() !== '' && watchedOn !== '' && !saving;
   const chips = recentPlaces(movies, venue);
 
+  const [error, setError] = useState('');
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!canSave) return;
     setSaving(true);
+    setError('');
     let tmdb: Pick<MovieInput, 'tmdbId' | 'year' | 'posterId'> = {
       tmdbId: initial?.tmdbId,
       year: initial?.year,
@@ -36,13 +48,6 @@ export default function MovieForm({ initial, onSaved }: Props) {
     };
     if (picked) {
       tmdb = { tmdbId: picked.tmdbId, year: picked.year, posterId: undefined };
-      if (picked.posterPath) {
-        try {
-          tmdb.posterId = await putBlob(await downloadPoster(picked.posterPath));
-        } catch {
-          /* no poster: the title card stands in */
-        }
-      }
     } else if (initial && title.trim() !== initial.title) {
       // Title retyped by hand: the old poster no longer matches.
       tmdb = { tmdbId: undefined, year: undefined, posterId: undefined };
@@ -55,7 +60,16 @@ export default function MovieForm({ initial, onSaved }: Props) {
       note: note.trim() || undefined,
       ...tmdb,
     };
-    const m = initial ? await updateMovie(initial.id, input) : await addMovie(input);
+    let m: Movie;
+    try {
+      m = initial ? await updateMovie(initial.id, input) : await addMovie(input);
+    } catch {
+      setError("Couldn't save. Please try again.");
+      setSaving(false);
+      return;
+    }
+    // Save first, poster after: weak cinema Wi-Fi must never hold up or lose the entry.
+    if (picked?.posterPath) void attachPoster(m.id, picked.posterPath);
     onSaved(m);
   }
 
@@ -104,6 +118,7 @@ export default function MovieForm({ initial, onSaved }: Props) {
         <label htmlFor="mf-note" className="label">Note (optional)</label>
         <textarea id="mf-note" className="input" value={note} rows={3} onChange={(e) => setNote(e.target.value)} />
       </div>
+      {error && <p className="error" role="alert">{error}</p>}
       <button className="btn" type="submit" disabled={!canSave}>Save</button>
     </form>
   );

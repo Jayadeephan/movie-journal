@@ -22,3 +22,14 @@ test('shows a clear message when the browser blocks storage', async () => {
     "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.",
   );
 });
+
+test('when IndexedDB itself is blocked, the message stays and the app does not go blank', async () => {
+  const dbm = await import('./db/db');
+  vi.spyOn(dbm, 'openDb').mockResolvedValue({ ok: false, reason: 'blocked' });
+  vi.spyOn(dbm.db.movies, 'toArray').mockRejectedValue(new Error('blocked'));
+  render(<App />);
+  expect(await screen.findByRole('alert')).toHaveTextContent("This browser isn't letting the journal save");
+  await new Promise((r) => setTimeout(r, 300));
+  expect(screen.getByRole('alert')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Movies' })).toBeInTheDocument();
+});

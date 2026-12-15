@@ -40,3 +40,25 @@ test('About credits TMDB and explains privacy honestly', () => {
   expect(screen.getByText('This product uses the TMDB API but is not endorsed or certified by TMDB.')).toBeInTheDocument();
   expect(screen.getByText(/It isn't encrypted/)).toBeInTheDocument();
 });
+
+test('if the backup cannot be made she is told', async () => {
+  const { db } = await import('../db/db');
+  const spy = vi.spyOn(db.movies, 'toArray').mockRejectedValueOnce(new Error('blocked'));
+  const u = userEvent.setup();
+  ui();
+  await u.click(screen.getByRole('button', { name: 'Back up to a file' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't make the backup. Please try again.");
+  spy.mockRestore();
+});
+
+test('uses the share sheet when the device can share files (iPhone home-screen app)', async () => {
+  const share = vi.fn(async () => {});
+  Object.assign(navigator, { canShare: () => true, share });
+  const u = userEvent.setup();
+  ui();
+  await u.click(screen.getByRole('button', { name: 'Back up to a file' }));
+  await vi.waitFor(() => expect(share).toHaveBeenCalled());
+  const arg = (share.mock.calls[0] as unknown as [{ files: File[] }])[0];
+  expect(arg.files[0].name).toMatch(/^movie-journal-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  Object.assign(navigator, { canShare: undefined, share: undefined });
+});

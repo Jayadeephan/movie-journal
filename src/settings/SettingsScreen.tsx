@@ -8,10 +8,29 @@ function Backup() {
   const [err, setErr] = useState('');
 
   async function download() {
-    const url = URL.createObjectURL(await exportAll());
+    setMsg('');
+    setErr('');
+    let file: File;
+    try {
+      const name = `movie-journal-backup-${todayLocal()}.json`;
+      file = new File([await exportAll()], name, { type: 'application/json' });
+    } catch {
+      setErr("Couldn't make the backup. Please try again.");
+      return;
+    }
+    // On iPhone/iPad home-screen apps a plain download link is unreliable; the share sheet lets her save to Files or Drive.
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Journal backup' });
+      } catch (e) {
+        if ((e as Error)?.name !== 'AbortError') setErr("Couldn't share the backup. Please try again.");
+      }
+      return;
+    }
+    const url = URL.createObjectURL(file);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `movie-journal-backup-${todayLocal()}.json`;
+    a.download = file.name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
