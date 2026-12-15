@@ -9,17 +9,11 @@ import TicketScreen from './movies/TicketScreen';
 import { ToastProvider } from './components/toast';
 import DiaryList from './diary/DiaryList';
 import EntryEditor from './diary/EntryEditor';
+import SettingsScreen from './settings/SettingsScreen';
+import PinGate from './components/PinGate';
 import EditMovieScreen from './movies/EditMovieScreen';
 
 const STORAGE_MSG = "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.";
-
-function Stub({ title }: { title: string }) {
-  return (
-    <section className="screen">
-      <h1>{title}</h1>
-    </section>
-  );
-}
 
 function Shell() {
   const [storageOk, setStorageOk] = useState(true);
@@ -57,7 +51,7 @@ function Shell() {
           <Route path="/diary/new" element={<EntryEditor key="new" />} />
           <Route path="/diary/:id" element={<EntryEditor />} />
           <Route path="/vision" element={<VisionSoon />} />
-          <Route path="/settings" element={<Stub title="Settings" />} />
+          <Route path="/settings" element={<SettingsScreen />} />
         </Routes>
       </main>
       <TabBar />
@@ -76,10 +70,12 @@ function VisionSoon() {
 
 export default function App() {
   return (
-    <ToastProvider>
-      <HashRouter>
-        <Shell />
-      </HashRouter>
-    </ToastProvider>
+    <PinGate>
+      <ToastProvider>
+        <HashRouter>
+          <Shell />
+        </HashRouter>
+      </ToastProvider>
+    </PinGate>
   );
 }
