@@ -1,0 +1,26 @@
+import { Link } from 'react-router-dom';
+import type { Series } from '../types';
+import { useBlobUrl } from '../db/blobs';
+import { seasonLabel } from '../lib/series';
+import TitleCard from '../movies/TitleCard';
+
+export default function SeriesCard({ series }: { series: Series }) {
+  const url = useBlobUrl(series.posterId);
+  const season = seasonLabel(series);
+  const label = [series.title, season, series.place].filter(Boolean).join(', ');
+  return (
+    <Link to={`/series/${series.id}`} className={`poster-card${series.status === 'dropped' ? ' dropped' : ''}`} aria-label={label}>
+      <div className="poster">
+        {url ? <img src={url} alt="" /> : <TitleCard title={series.title} venue="streaming" />}
+        {season && <span className="date-chip">S{series.season}</span>}
+        {series.status === 'dropped' && <span className="dropped-tag">Dropped</span>}
+        <span className="poster-shine" aria-hidden="true" />
+      </div>
+      {url && <span className="poster-title">{series.title}</span>}
+      <span className="poster-place">
+        <span className="venue-dot streaming" aria-hidden="true" />
+        {series.place}
+      </span>
+    </Link>
+  );
+}

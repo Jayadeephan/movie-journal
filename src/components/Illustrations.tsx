@@ -37,3 +37,16 @@ export function EmptyBoard() {
     </svg>
   );
 }
+
+export function EmptyTv() {
+  return (
+    <svg className="illo" aria-hidden="true" viewBox="0 0 160 120" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="22" y="30" width="104" height="70" rx="10" />
+      <rect x="32" y="40" width="70" height="50" rx="4" opacity=".5" />
+      <circle cx="114" cy="50" r="4" /><circle cx="114" cy="64" r="4" />
+      <path d="M58 30l-14-18M90 30l14-18" />
+      <path d="M50 100l-6 10M98 100l6 10" />
+      <path className="spark" d="M140 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" />
+    </svg>
+  );
+}
