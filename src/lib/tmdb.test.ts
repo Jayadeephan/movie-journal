@@ -1,4 +1,4 @@
-import { downloadPoster, hasTmdb, searchMovies } from './tmdb';
+import { downloadPoster, hasTmdb, searchMovies, searchSeries } from './tmdb';
 
 function mockFetch(body: unknown, ok = true) {
   const f = vi.fn().mockResolvedValue({ ok, status: ok ? 200 : 500, json: async () => body, blob: async () => new Blob(['x'], { type: 'image/jpeg' }) });
@@ -56,4 +56,10 @@ test('downloadPoster fetches the w342 image', async () => {
   const b = await downloadPoster('/a.jpg');
   expect(f.mock.calls[0][0]).toBe('https://image.tmdb.org/t/p/w342/a.jpg');
   expect(b.type).toBe('image/jpeg');
+});
+
+test('searchSeries maps name and first_air_date', async () => {
+  const f = mockFetch({ results: [{ id: 5, name: 'Panchayat', first_air_date: '2020-04-03', poster_path: '/p.jpg' }] });
+  expect(await searchSeries('Panchayat')).toEqual([{ tmdbId: 5, title: 'Panchayat', year: 2020, posterPath: '/p.jpg' }]);
+  expect(String(f.mock.calls[0][0])).toContain('/search/tv?query=Panchayat');
 });

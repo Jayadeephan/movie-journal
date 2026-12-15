@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { hasTmdb, searchMovies, type TmdbResult } from '../lib/tmdb';
 
+type Search = (q: string, signal?: AbortSignal) => Promise<TmdbResult[]>;
+
 interface Props {
   value: string;
   onType(v: string): void;
   onPick(r: TmdbResult): void;
+  search?: Search;
+  listLabel?: string;
 }
 
 /** Title input with search-as-you-type. Search failures are silent: she can always save the plain title. */
-export default function TitleSearch({ value, onType, onPick }: Props) {
+export default function TitleSearch({ value, onType, onPick, search = searchMovies, listLabel = 'Matching movies' }: Props) {
   const [results, setResults] = useState<TmdbResult[]>([]);
   const [open, setOpen] = useState(false);
   const typed = useRef(false);
@@ -17,7 +21,7 @@ export default function TitleSearch({ value, onType, onPick }: Props) {
     if (!typed.current || !hasTmdb()) return;
     const ctrl = new AbortController();
     const t = setTimeout(() => {
-      searchMovies(value, ctrl.signal)
+      search(value, ctrl.signal)
         .then((r) => {
           setResults(r);
           setOpen(r.length > 0);
@@ -28,7 +32,7 @@ export default function TitleSearch({ value, onType, onPick }: Props) {
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [value]);
+  }, [value, search]);
 
   return (
     <div className="field">
@@ -44,7 +48,7 @@ export default function TitleSearch({ value, onType, onPick }: Props) {
         }}
       />
       {open && (
-        <ul className="results" aria-label="Matching movies">
+        <ul className="results" aria-label={listLabel}>
           {results.map((r) => (
             <li key={r.tmdbId}>
               <button

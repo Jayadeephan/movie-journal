@@ -42,6 +42,29 @@ export async function searchMovies(query: string, signal?: AbortSignal): Promise
   });
 }
 
+interface RawTv {
+  id: number;
+  name: string;
+  first_air_date?: string;
+  poster_path?: string | null;
+}
+
+/** TV shows by name. Sends only the typed title to TMDB. */
+export async function searchSeries(query: string, signal?: AbortSignal): Promise<TmdbResult[]> {
+  const q = query.trim();
+  if (q.length < 2 || !hasTmdb()) return [];
+  const res = await fetch(`${API}/search/tv?query=${encodeURIComponent(q)}&include_adult=false`, {
+    headers: { Authorization: `Bearer ${token()}`, accept: 'application/json' },
+    signal,
+  });
+  if (!res.ok) throw new Error(`Series search failed (${res.status})`);
+  const data = (await res.json()) as { results?: RawTv[] };
+  return (data.results ?? []).slice(0, 8).map((r) => {
+    const y = Number(r.first_air_date?.slice(0, 4));
+    return { tmdbId: r.id, title: r.name, year: y > 0 ? y : undefined, posterPath: r.poster_path || undefined };
+  });
+}
+
 export async function downloadPoster(posterPath: string): Promise<Blob> {
   const res = await fetch(`${IMG}${posterPath}`);
   if (!res.ok) throw new Error(`Poster download failed (${res.status})`);

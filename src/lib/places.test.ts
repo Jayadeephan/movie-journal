@@ -1,5 +1,5 @@
-import { movie } from '../test/fixtures';
-import { recentPlaces } from './places';
+import { movie, series } from '../test/fixtures';
+import { recentPlaces, recentSeriesPlaces, serviceChoices } from './places';
 
 const sample = [
   movie({ watchedOn: '2026-12-14', venue: 'theatre', place: 'PVR' }),
@@ -35,4 +35,21 @@ test('streaming choices: her recent services first, then the usual Indian servic
   expect(c.filter((x) => x.toLowerCase() === 'netflix')).toHaveLength(1);
   for (const s of STREAMING_SERVICES.filter((s) => s !== 'Netflix')) expect(c).toContain(s);
   expect(streamingChoices([])).toEqual(STREAMING_SERVICES);
+});
+
+test('serviceChoices puts her own spelling first', () => {
+  const c = serviceChoices(['netflix', 'Aha']);
+  expect(c.slice(0, 3)).toEqual(['netflix', 'Aha', 'Prime Video']);
+  expect(c.filter((x) => x.toLowerCase() === 'netflix')).toHaveLength(1);
+  expect(c.filter((x) => x.toLowerCase() === 'aha')).toHaveLength(1);
+});
+
+test('recentSeriesPlaces: newest start first, deduped, skips deleted', () => {
+  const list = [
+    series({ startedOn: '2026-10-01', place: 'Netflix' }),
+    series({ startedOn: '2026-12-01', place: 'Prime Video' }),
+    series({ startedOn: '2026-11-01', place: 'netflix' }),
+    series({ startedOn: '2026-12-05', place: 'ZEE5', deletedAt: '2026-12-06T00:00:00Z' }),
+  ];
+  expect(recentSeriesPlaces(list)).toEqual(['Prime Video', 'netflix']);
 });
