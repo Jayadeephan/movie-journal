@@ -1,5 +1,10 @@
 import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import TabBar from './components/TabBar';
+import StorageBanner from './components/StorageBanner';
+import { openDb, requestPersist } from './db/db';
+
+const STORAGE_MSG = "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.";
 
 function Stub({ title }: { title: string }) {
   return (
@@ -10,6 +15,18 @@ function Stub({ title }: { title: string }) {
 }
 
 function Shell() {
+  const [storageOk, setStorageOk] = useState(true);
+  useEffect(() => {
+    let live = true;
+    openDb().then((r) => {
+      if (!live) return;
+      setStorageOk(r.ok);
+      if (r.ok) void requestPersist();
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   return (
     <div className="app">
       <header className="top">
@@ -21,6 +38,7 @@ function Shell() {
           </svg>
         </Link>
       </header>
+      {!storageOk && <StorageBanner reason={STORAGE_MSG} />}
       <main className="content">
         <Routes>
           <Route path="/" element={<Navigate to="/movies" replace />} />

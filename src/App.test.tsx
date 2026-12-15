@@ -13,3 +13,12 @@ test('settings is reachable', () => {
   render(<App />);
   expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
 });
+
+test('shows a clear message when the browser blocks storage', async () => {
+  const dbm = await import('./db/db');
+  vi.spyOn(dbm, 'openDb').mockResolvedValueOnce({ ok: false, reason: 'blocked' });
+  render(<App />);
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.",
+  );
+});
