@@ -1,9 +1,6 @@
-import { beforeAll } from 'vitest';
 import { formatDate, monthKey, monthLabel, todayLocal, weekday } from './dates';
 
-beforeAll(() => {
-  process.env.TZ = 'Asia/Kolkata';
-});
+// TZ is pinned to Asia/Kolkata in vite.config.ts (test.env).
 
 test('todayLocal uses the local (IST) date, not UTC', () => {
   expect(todayLocal(new Date('2026-12-15T18:45:00Z'))).toBe('2026-12-16'); // 00:15 IST
