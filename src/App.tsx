@@ -5,6 +5,8 @@ import StorageBanner from './components/StorageBanner';
 import { openDb, requestPersist } from './db/db';
 import AddMovieScreen from './movies/AddMovieScreen';
 import PosterWall from './movies/PosterWall';
+import TicketScreen from './movies/TicketScreen';
+import { ToastProvider } from './components/toast';
 import EditMovieScreen from './movies/EditMovieScreen';
 
 const STORAGE_MSG = "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.";
@@ -47,7 +49,7 @@ function Shell() {
           <Route path="/" element={<Navigate to="/movies" replace />} />
           <Route path="/movies" element={<PosterWall />} />
           <Route path="/movies/new" element={<AddMovieScreen />} />
-          <Route path="/movies/:id" element={<Stub title="Movie" />} />
+          <Route path="/movies/:id" element={<TicketScreen />} />
           <Route path="/movies/:id/edit" element={<EditMovieScreen />} />
           <Route path="/diary" element={<Stub title="Diary" />} />
           <Route path="/diary/new" element={<Stub title="New entry" />} />
@@ -72,8 +74,10 @@ function VisionSoon() {
 
 export default function App() {
   return (
-    <HashRouter>
-      <Shell />
-    </HashRouter>
+    <ToastProvider>
+      <HashRouter>
+        <Shell />
+      </HashRouter>
+    </ToastProvider>
   );
 }

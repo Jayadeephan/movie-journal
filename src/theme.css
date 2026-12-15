@@ -167,3 +167,24 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .title-card { width: 100%; height: 100%; display: flex; align-items: flex-end; padding: 10px; font: 800 19px/1.05 var(--display); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
 .title-card.theatre { background: linear-gradient(160deg, #ff8a6b, #8c2b1c); }
 .title-card.streaming { background: linear-gradient(160deg, #5fc9b8, #14514a); }
+
+/* Ticket */
+.ticket { display: grid; grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ticket-poster { aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 18px rgba(0,0,0,.3); }
+.ticket-poster img { width: 100%; height: 100%; object-fit: cover; }
+.ticket-body { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; }
+.ticket-main { background: var(--paper); color: var(--maroon); padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.ticket-main h1 { font-size: clamp(28px, 7vw, 40px); overflow-wrap: anywhere; }
+.ticket-main .sub { color: #6b3a40; }
+.ticket-note { margin: 0; color: #4d2a2f; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ticket-stub { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border-top: 2px dashed var(--bg); color: #1d0a0d; }
+.ticket.theatre .ticket-stub { background: var(--coral); }
+.ticket.streaming .ticket-stub { background: var(--teal); }
+.stub-date { font-weight: 700; }
+.stub-place { font: 800 24px/1.05 var(--display); overflow-wrap: anywhere; }
+.stub-venue { font-size: 13px; }
+.linked { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.linked-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.linked-list a { display: block; min-height: 44px; padding: 10px 0; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+@media (min-width: 600px) { .ticket { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); } }
