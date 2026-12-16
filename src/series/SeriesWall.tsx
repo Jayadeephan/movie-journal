@@ -4,6 +4,7 @@ import { finishedByMonth, seriesRecapLine, watchingNow } from '../lib/series';
 import { parseLocal, todayLocal } from '../lib/dates';
 import { EmptyTv } from '../components/Illustrations';
 import SeriesCard from './SeriesCard';
+import { posterQueue } from '../lib/posters';
 
 export default function SeriesWall() {
   const all = useSeries();
@@ -22,10 +23,12 @@ export default function SeriesWall() {
 
   const watching = watchingNow(all);
   const months = finishedByMonth(all);
+  const missing = posterQueue([], all).length;
 
   return (
     <section className="screen">
       <h1>Your series</h1>
+      {missing > 0 && <Link to="/posters" className="find-pill">Find posters for {missing}</Link>}
       {watching.length > 0 && (
         <section aria-labelledby="h-watching" className="shelf">
           <h2 id="h-watching">Watching now</h2>

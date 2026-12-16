@@ -7,6 +7,7 @@ import { parseLocal, todayLocal } from '../lib/dates';
 import PosterCard from './PosterCard';
 import YearStats from './YearStats';
 import { EmptyReel } from '../components/Illustrations';
+import { posterQueue } from '../lib/posters';
 
 export default function PosterWall() {
   const movies = useMovies();
@@ -30,6 +31,7 @@ export default function PosterWall() {
   const i = years.indexOf(year);
   const inYear = movies.filter((m) => m.watchedOn.startsWith(`${year}-`));
   const months = groupByMonth(inYear);
+  const missing = posterQueue(movies, []).length;
 
   return (
     <section className="screen">
@@ -40,6 +42,7 @@ export default function PosterWall() {
           <button type="button" className="icon-btn" aria-label="Next year" disabled={i <= 0} onClick={() => setPicked(years[i - 1])}>›</button>
         </div>
       </div>
+      {missing > 0 && <Link to="/posters" className="find-pill">Find posters for {missing}</Link>}
       <YearStats {...yearStats(movies, year)} />
       {months.map((g) => (
         <section key={g.key} className="month">

@@ -92,7 +92,7 @@ export default function FindPosters() {
     return (
       <main className="screen posters">
         <h1>Find posters</h1>
-        <p className="posters-note">Poster search isn't available in this copy of the app.</p>
+        <p className="sub">Poster search isn't available in this copy of the app.</p>
         {doneLink}
       </main>
     );
@@ -102,7 +102,7 @@ export default function FindPosters() {
     return (
       <main className="screen posters">
         <h1>Find posters</h1>
-        <p className="posters-note">
+        <p className="sub">
           {all.length === 0 ? 'Every movie and series has a poster.' : "That's the end of the list. Skipped ones will be here next time."}
         </p>
         <Link className="btn ghost" to="/">
@@ -129,17 +129,37 @@ export default function FindPosters() {
         <p>{[formatDate(item.date), item.place].filter(Boolean).join(' · ')}</p>
       </section>
 
+      <div className="posters-actions">
+        <button type="button" className="btn ghost" disabled={saving} onClick={() => pass(itemKey)}>
+          Skip
+        </button>
+        {!showBox && (
+          <button type="button" className="btn ghost" onClick={() => setEditing(itemKey)}>
+            Search a different name
+          </button>
+        )}
+      </div>
+      {showBox && (
+        <form className="posters-search" onSubmit={searchAgain} key={itemKey}>
+          <label htmlFor="poster-q" className="label">Name to search</label>
+          <input id="poster-q" name="q" className="input" defaultValue={text} autoComplete="off" />
+          <button type="submit" className="btn">
+            Search
+          </button>
+        </form>
+      )}
+
       {failedFor === itemKey && (
-        <p className="posters-error" role="alert">
+        <p className="error" role="alert">
           Couldn't get that poster. Try another, or skip.
         </p>
       )}
 
-      {!current && <p className="posters-note">Searching…</p>}
+      {!current && <p className="sub">Searching…</p>}
       {current && !current.ok && (
-        <p className="posters-note">Couldn't search right now. Check the internet and try again.</p>
+        <p className="sub">Couldn't search right now. Check the internet and try again.</p>
       )}
-      {current?.ok && matches.length === 0 && <p className="posters-note">No posters found for this name.</p>}
+      {current?.ok && matches.length === 0 && <p className="sub">No posters found for this name.</p>}
 
       {matches.length > 0 && (
         <ul className="posters-grid">
@@ -157,26 +177,7 @@ export default function FindPosters() {
         </ul>
       )}
 
-      {showBox ? (
-        <form className="posters-search" onSubmit={searchAgain} key={itemKey}>
-          <label htmlFor="poster-q">Name to search</label>
-          <input id="poster-q" name="q" defaultValue={text} autoComplete="off" />
-          <button type="submit" className="btn ghost">
-            Search
-          </button>
-        </form>
-      ) : (
-        <button type="button" className="btn ghost" onClick={() => setEditing(itemKey)}>
-          Search a different name
-        </button>
-      )}
-
-      <div className="posters-actions">
-        <button type="button" className="btn ghost" disabled={saving} onClick={() => pass(itemKey)}>
-          Skip
-        </button>
-        {doneLink}
-      </div>
+      <div className="posters-actions">{doneLink}</div>
     </main>
   );
 }

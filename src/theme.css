@@ -386,3 +386,36 @@ textarea.page, .page {
 .ticket-season { margin: 0; font: 800 18px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #14514a; }
 .ticket.dropped .ticket-poster { opacity: .55; filter: grayscale(.5); }
 @media (min-width: 600px) { .shelf-row > li { flex-basis: 180px; } }
+
+/* Find posters */
+.find-pill {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none;
+  color: var(--ink); background: var(--surface); border: 1px dashed var(--accent);
+}
+.find-pill::before { content: '✦'; color: var(--accent); }
+.posters-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.posters-left { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.posters-item {
+  padding: 18px 18px 16px 54px; border-radius: 4px 14px 14px 4px; color: var(--maroon);
+  background: linear-gradient(90deg, transparent 40px, rgba(220,90,70,.45) 40px 42px, transparent 42px), var(--paper);
+  box-shadow: 0 16px 30px -14px var(--shadow);
+}
+.posters-item h2 { font: 700 30px/1.1 var(--hand); margin: 0 0 4px; }
+.posters-item p { margin: 0; color: #6b3a40; }
+.posters-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+@media (min-width: 600px) { .posters-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.posters-grid button {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0; border: 0; background: none;
+  cursor: pointer; text-align: left; transition: transform .15s var(--ease);
+}
+.posters-grid button:active { transform: scale(.96); }
+.posters-grid button:disabled { opacity: .5; cursor: wait; }
+.posters-grid img {
+  width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px;
+  background: var(--surface); box-shadow: 0 8px 16px -8px var(--shadow);
+}
+.posters-grid span { font-size: 13px; line-height: 1.25; color: var(--muted); }
+.posters-search { display: flex; flex-direction: column; gap: 8px; }
+.posters-search .btn { align-self: flex-start; }
+.posters-actions { display: flex; gap: 10px; flex-wrap: wrap; }

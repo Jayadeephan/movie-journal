@@ -45,3 +45,10 @@ test('tapping Finished moves it to the wall', async () => {
   expect(await screen.findByRole('heading', { level: 2, name: 'December' })).toBeInTheDocument();
   expect(screen.queryByRole('region', { name: 'Watching now' })).not.toBeInTheDocument();
 });
+
+test('offers to find posters for seasons that have none', async () => {
+  await addSeries({ title: 'Panchayat', season: 3, place: 'Prime Video', startedOn: '2026-12-01', status: 'watching' });
+  await addSeries({ title: 'Kota Factory', season: 2, place: 'Netflix', startedOn: '2026-10-01', finishedOn: '2026-10-09', status: 'finished', posterId: 'b1' });
+  ui();
+  expect(await screen.findByRole('link', { name: 'Find posters for 1' })).toHaveAttribute('href', '/posters');
+});

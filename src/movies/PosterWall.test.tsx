@@ -88,3 +88,18 @@ test('no "mostly" when every film was somewhere different', async () => {
   ui();
   expect(await screen.findByText('2 films · 1 in theatres')).toBeInTheDocument();
 });
+
+test('offers to find posters when some are missing', async () => {
+  await addMovie({ title: 'Paper Moons', watchedOn: '2026-12-13', venue: 'streaming', place: 'Netflix' });
+  await addMovie({ title: 'Salt Road', watchedOn: '2025-11-02', venue: 'theatre', place: 'INOX' });
+  await addMovie({ title: 'Has one', watchedOn: '2026-12-12', venue: 'theatre', place: 'INOX', posterId: 'b1' });
+  ui();
+  expect(await screen.findByRole('link', { name: 'Find posters for 2' })).toHaveAttribute('href', '/posters');
+});
+
+test('no poster link when every movie has a poster', async () => {
+  await addMovie({ title: 'Has one', watchedOn: '2026-12-12', venue: 'theatre', place: 'INOX', posterId: 'b1' });
+  ui();
+  await screen.findByRole('heading', { level: 1, name: '2026 on screen' });
+  expect(screen.queryByRole('link', { name: /Find posters/ })).not.toBeInTheDocument();
+});

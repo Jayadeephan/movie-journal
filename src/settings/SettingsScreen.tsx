@@ -3,6 +3,10 @@ import { exportAll, importAll } from '../lib/backup';
 import { clearPin, hasPin, setPin } from '../lib/pin';
 import { todayLocal } from '../lib/dates';
 import { getName, setName } from '../lib/profile';
+import { Link } from 'react-router-dom';
+import { useMovies } from '../db/movies';
+import { useSeries } from '../db/series';
+import { posterQueue } from '../lib/posters';
 
 function Backup() {
   const [msg, setMsg] = useState('');
@@ -143,12 +147,35 @@ function Name() {
   );
 }
 
+function Posters() {
+  const movies = useMovies();
+  const series = useSeries();
+  if (!movies || !series) return null;
+  const n = posterQueue(movies, series).length;
+  return (
+    <section className="card">
+      <h2>Posters</h2>
+      {n === 0 ? (
+        <p className="sub">Every entry has a poster.</p>
+      ) : (
+        <>
+          <p className="sub">{n === 1 ? '1 without a poster' : `${n} without posters`}</p>
+          <div className="actions">
+            <Link to="/posters" className="btn">Find posters</Link>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function SettingsScreen() {
   return (
     <section className="screen narrow">
       <h1>Settings</h1>
       <Name />
       <Backup />
+      <Posters />
       <Pin />
       <section className="card">
         <h2>About</h2>
