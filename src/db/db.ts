@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { DiaryEntry, Movie, Series } from '../types';
+import type { Board, BoardItem, DiaryEntry, Movie, Series } from '../types';
 
 /** Bytes are stored as ArrayBuffer + type: plain data survives every browser's structured clone. */
 export interface StoredBlob {
@@ -14,6 +14,8 @@ export const db = new Dexie('movie-journal') as Dexie & {
   diary: EntityTable<DiaryEntry, 'id'>;
   blobs: EntityTable<StoredBlob, 'id'>;
   series: EntityTable<Series, 'id'>;
+  boards: EntityTable<Board, 'id'>;
+  boardItems: EntityTable<BoardItem, 'id'>;
 };
 
 db.version(1).stores({
@@ -27,6 +29,15 @@ db.version(2).stores({
   diary: 'id, date, movieId, seriesId, updatedAt',
   blobs: 'id',
   series: 'id, status, startedOn, finishedOn, updatedAt',
+});
+
+db.version(3).stores({
+  movies: 'id, watchedOn, updatedAt',
+  diary: 'id, date, movieId, seriesId, updatedAt',
+  blobs: 'id',
+  series: 'id, status, startedOn, finishedOn, updatedAt',
+  boards: 'id, year, updatedAt',
+  boardItems: 'id, boardId, updatedAt',
 });
 
 export async function openDb(): Promise<{ ok: true } | { ok: false; reason: string }> {

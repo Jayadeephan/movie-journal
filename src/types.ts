@@ -47,3 +47,36 @@ export interface Series {
   updatedAt: string;
   deletedAt?: string;
 }
+
+export type WordStyle = 'strip' | 'hand' | 'bold' | 'ink' | 'pink' | 'card';
+export type CardTone = 'sage' | 'dusk' | 'charcoal' | 'blush';
+
+/** One vision board per year; its id is always `board-<year>`. */
+export interface Board {
+  id: string;
+  year: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
+/** A picture or a words sticker on a board page. Positions are page units on a 600 × 800 page; (x, y) is the centre. */
+export interface BoardItem {
+  id: string;
+  boardId: string;
+  page: 0 | 1;
+  kind: 'picture' | 'words';
+  x: number;
+  y: number;
+  scale: number;
+  rotate: number; // degrees
+  z: number;
+  blobId?: string; // pictures
+  aspect?: number; // pictures: height ÷ width
+  text?: string; // words
+  style?: WordStyle; // words
+  tone?: CardTone; // words in the card style
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string;
+}

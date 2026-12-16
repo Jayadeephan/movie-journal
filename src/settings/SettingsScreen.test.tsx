@@ -92,3 +92,25 @@ test('the posters card says so when every entry has one', async () => {
   expect(await within(card).findByText('Every entry has a poster.')).toBeInTheDocument();
   expect(within(card).queryByRole('link', { name: 'Find posters' })).not.toBeInTheDocument();
 });
+
+test('restore mentions vision board pieces when any came in', async () => {
+  const later = '2099-01-01T00:00:00.000Z';
+  const item = (id: string) => ({ id, boardId: 'board-2026', page: 0, kind: 'words', x: 300, y: 400, scale: 1, rotate: 0, z: 0, text: id, style: 'strip', createdAt: later, updatedAt: later });
+  const v3 = {
+    app: 'movie-journal', version: 3, exportedAt: later, movies: [], diary: [], series: [], blobs: [],
+    boards: [{ id: 'board-2026', year: 2026, createdAt: later, updatedAt: later }], boardItems: [item('a'), item('b')],
+  };
+  const u = userEvent.setup();
+  ui();
+  await u.upload(screen.getByLabelText('Restore from a file'), new File([JSON.stringify(v3)], 'v.json', { type: 'application/json' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('Restored 0 movies, 0 seasons, 0 diary entries and 2 vision board pieces.');
+});
+
+test('restore without board pieces keeps the usual message', async () => {
+  const now = '2026-12-15T00:00:00.000Z';
+  const v2 = { app: 'movie-journal', version: 2, exportedAt: now, movies: [], diary: [], series: [], blobs: [] };
+  const u = userEvent.setup();
+  ui();
+  await u.upload(screen.getByLabelText('Restore from a file'), new File([JSON.stringify(v2)], 'v.json', { type: 'application/json' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('Restored 0 movies, 0 seasons and 0 diary entries.');
+});

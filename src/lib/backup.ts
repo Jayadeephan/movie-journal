@@ -1,8 +1,8 @@
-import type { DiaryEntry, Movie, Series } from '../types';
+import type { Board, BoardItem, DiaryEntry, Movie, Series } from '../types';
 import { db, type StoredBlob } from '../db/db';
 
 const APP = 'movie-journal';
-const VERSION = 2;
+const VERSION = 3;
 const NOT_BACKUP = "This isn't a journal backup file";
 
 interface BackupFile {
@@ -13,6 +13,9 @@ interface BackupFile {
   diary: DiaryEntry[];
   /** Absent in version 1 files. */
   series?: Series[];
+  /** Absent in version 1 and 2 files. */
+  boards?: Board[];
+  boardItems?: BoardItem[];
   blobs: { id: string; type: string; base64: string; createdAt?: string }[];
 }
 
@@ -32,7 +35,9 @@ function fromBase64(b64: string): ArrayBuffer {
 
 /** Everything, soft-deleted rows included, so a restore (or later a sync) knows what was removed. */
 export async function exportAll(): Promise<Blob> {
-  const [movies, diary, series, blobs] = await Promise.all([db.movies.toArray(), db.diary.toArray(), db.series.toArray(), db.blobs.toArray()]);
+  const [movies, diary, series, boards, boardItems, blobs] = await Promise.all([
+    db.movies.toArray(), db.diary.toArray(), db.series.toArray(), db.boards.toArray(), db.boardItems.toArray(), db.blobs.toArray(),
+  ]);
   const file: BackupFile = {
     app: APP,
     version: VERSION,
@@ -40,6 +45,8 @@ export async function exportAll(): Promise<Blob> {
     movies,
     diary,
     series,
+    boards,
+    boardItems,
     blobs: blobs.map((b) => ({ id: b.id, type: b.type, base64: toBase64(b.bytes), createdAt: b.createdAt })),
   };
   return new Blob([JSON.stringify(file)], { type: 'application/json' });
@@ -74,20 +81,44 @@ const isSeries = (r: unknown): r is Series => {
   );
 };
 
+const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+const STYLES = ['strip', 'hand', 'bold', 'ink', 'pink', 'card'];
+const TONES = ['sage', 'dusk', 'charcoal', 'blush'];
+
+const isBoard = (r: unknown): r is Board => {
+  if (!isRow(r)) return false;
+  const b = r as unknown as Board;
+  return str(b.createdAt) && num(b.year);
+};
+
+const isBoardItem = (r: unknown): r is BoardItem => {
+  if (!isRow(r)) return false;
+  const i = r as unknown as BoardItem;
+  if (!(str(i.boardId) && str(i.createdAt) && (i.page === 0 || i.page === 1))) return false;
+  if (![i.x, i.y, i.scale, i.rotate, i.z].every(num)) return false;
+  if (i.kind === 'picture') return str(i.blobId) && (i.aspect === undefined || num(i.aspect));
+  if (i.kind === 'words') return str(i.text) && STYLES.includes(i.style as string) && (i.tone === undefined || TONES.includes(i.tone));
+  return false;
+};
+
 function validate(data: unknown): BackupFile {
   const f = data as BackupFile;
   if (!f || typeof f !== 'object' || f.app !== APP) throw new Error(NOT_BACKUP);
-  if (f.version !== 1 && f.version !== VERSION) throw new Error('This backup is from a newer version of the app. Update the app, then try again.');
+  if (f.version !== 1 && f.version !== 2 && f.version !== VERSION) throw new Error('This backup is from a newer version of the app. Update the app, then try again.');
   if (!Array.isArray(f.movies) || !Array.isArray(f.diary) || !Array.isArray(f.blobs)) throw new Error(NOT_BACKUP);
   if (f.series === undefined) f.series = [];
   if (!Array.isArray(f.series)) throw new Error(NOT_BACKUP);
+  if (f.boards === undefined) f.boards = [];
+  if (f.boardItems === undefined) f.boardItems = [];
+  if (!Array.isArray(f.boards) || !Array.isArray(f.boardItems)) throw new Error(NOT_BACKUP);
+  if (!f.boards.every(isBoard) || !f.boardItems.every(isBoardItem)) throw new Error('This backup file is damaged.');
   if (!f.movies.every(isMovie) || !f.diary.every(isEntry) || !f.series.every(isSeries)) throw new Error('This backup file is damaged.');
   if (!f.blobs.every((b) => b && typeof b.id === 'string' && typeof b.base64 === 'string')) throw new Error('This backup file is damaged.');
   return f;
 }
 
 /** Merge a backup in: a row from the file wins only if it is newer. All or nothing. */
-export async function importAll(file: File): Promise<{ movies: number; entries: number; series: number }> {
+export async function importAll(file: File): Promise<{ movies: number; entries: number; series: number; boardItems: number }> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(await file.text());
@@ -104,7 +135,8 @@ export async function importAll(file: File): Promise<{ movies: number; entries: 
   let movies = 0;
   let entries = 0;
   let series = 0;
-  await db.transaction('rw', [db.movies, db.diary, db.series, db.blobs], async () => {
+  let boardItems = 0;
+  await db.transaction('rw', [db.movies, db.diary, db.series, db.boards, db.boardItems, db.blobs], async () => {
     for (const m of f.movies) {
       const old = await db.movies.get(m.id);
       if (!old || m.updatedAt > old.updatedAt) {
@@ -126,9 +158,20 @@ export async function importAll(file: File): Promise<{ movies: number; entries: 
         series++;
       }
     }
+    for (const b of f.boards ?? []) {
+      const old = await db.boards.get(b.id);
+      if (!old || b.updatedAt > old.updatedAt) await db.boards.put(b);
+    }
+    for (const i of f.boardItems ?? []) {
+      const old = await db.boardItems.get(i.id);
+      if (!old || i.updatedAt > old.updatedAt) {
+        await db.boardItems.put(i);
+        boardItems++;
+      }
+    }
     for (const b of blobs) {
       if (!(await db.blobs.get(b.id))) await db.blobs.add(b);
     }
   });
-  return { movies, entries, series };
+  return { movies, entries, series, boardItems };
 }

@@ -3,6 +3,8 @@ import { addMovie, getMovie, listMovies, softDeleteMovie, updateMovie } from '..
 import { addEntry, listEntries } from '../db/diary';
 import { getBlob, putBlob } from '../db/blobs';
 import { addSeries, getSeries, listSeries } from '../db/series';
+import { addItem, listItems, startBoard } from '../db/boards';
+import { db } from '../db/db';
 import { exportAll, importAll } from './backup';
 
 beforeEach(resetDb);
@@ -24,7 +26,7 @@ test('export → wipe → import restores movies, entries and photo bytes', asyn
   const file = await asFile(await exportAll());
   await resetDb();
   const r = await importAll(file);
-  expect(r).toEqual({ movies: 2, entries: 1, series: 0 });
+  expect(r).toEqual({ movies: 2, entries: 1, series: 0, boardItems: 0 });
   expect((await listMovies()).map((x) => x.id)).toEqual([m.id]);
   expect((await listEntries())[0].body).toBe('Hello');
   const b = await getBlob(posterId);
@@ -50,7 +52,7 @@ test('import of another app or a newer version rejects and changes nothing', asy
   await seed();
   for (const body of [
     { app: 'other', version: 1, movies: [], diary: [], blobs: [] },
-    { app: 'movie-journal', version: 3, movies: [], diary: [], blobs: [] },
+    { app: 'movie-journal', version: 4, movies: [], diary: [], blobs: [] },
     { app: 'movie-journal', version: 1, movies: [{ nope: true }], diary: [], blobs: [] },
   ]) {
     await expect(importAll(textFile(JSON.stringify(body)))).rejects.toThrow(/backup/);
@@ -105,4 +107,47 @@ test('a damaged series row is rejected', async () => {
   await expect(importAll(textFile(JSON.stringify(body)))).rejects.toThrow('This backup file is damaged.');
   expect(await listSeries()).toHaveLength(0);
   expect(await listMovies()).toHaveLength(1);
+});
+
+test('version 3 round-trips boards and items', async () => {
+  const board = await startBoard(2026);
+  const item = await addItem({ boardId: board.id, page: 1, kind: 'words', x: 120, y: 80, scale: 1.4, rotate: -3, z: 0, text: 'abundance', style: 'card', tone: 'sage' });
+  const file = await asFile(await exportAll());
+  await resetDb();
+  const r = await importAll(file);
+  expect(r.boardItems).toBe(1);
+  expect(await db.boards.get('board-2026')).toEqual(board);
+  expect(await db.boardItems.get(item.id)).toEqual(item);
+});
+
+test('version 2 files without boards still restore', async () => {
+  const now = '2026-12-15T00:00:00.000Z';
+  const v2 = { app: 'movie-journal', version: 2, exportedAt: now, movies: [], diary: [], series: [], blobs: [] };
+  const r = await importAll(textFile(JSON.stringify(v2)));
+  expect(r.boardItems).toBe(0);
+});
+
+test('a 2026 file merges into a 2026 board started on this device', async () => {
+  await startBoard(2026);
+  const later = '2099-01-01T00:00:00.000Z';
+  const item = (id: string) => ({ id, boardId: 'board-2026', page: 0, kind: 'words', x: 300, y: 400, scale: 1, rotate: 0, z: 0, text: id, style: 'strip', createdAt: later, updatedAt: later });
+  const v3 = {
+    app: 'movie-journal', version: 3, exportedAt: later, movies: [], diary: [], series: [], blobs: [],
+    boards: [{ id: 'board-2026', year: 2026, createdAt: later, updatedAt: later }],
+    boardItems: [item('a'), item('b')],
+  };
+  await importAll(textFile(JSON.stringify(v3)));
+  expect(await db.boards.count()).toBe(1);
+  expect(await listItems('board-2026')).toHaveLength(2);
+});
+
+test('a damaged board item is refused', async () => {
+  const now = '2026-12-15T00:00:00.000Z';
+  const v3 = {
+    app: 'movie-journal', version: 3, exportedAt: now, movies: [], diary: [], series: [], blobs: [],
+    boards: [{ id: 'board-2026', year: 2026, createdAt: now, updatedAt: now }],
+    boardItems: [{ id: 'x', boardId: 'board-2026', page: 3, kind: 'words', x: 1, y: 1, scale: 1, rotate: 0, z: 0, text: 'hi', style: 'strip', createdAt: now, updatedAt: now }],
+  };
+  await expect(importAll(textFile(JSON.stringify(v3)))).rejects.toThrow('This backup file is damaged.');
+  expect(await db.boards.count()).toBe(0);
 });
