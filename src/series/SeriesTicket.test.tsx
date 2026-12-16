@@ -37,7 +37,7 @@ test('shows season, service and watching-since line', async () => {
   expect(screen.getByText('Prime Video')).toBeInTheDocument();
   expect(screen.getByText('Watching since 02-12-2026')).toBeInTheDocument();
   expect(screen.getByText('Phulera forever')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /Pradhan ji!/ })).toHaveAttribute('href', `/diary/${e.id}`);
+  expect(await screen.findByRole('link', { name: /Pradhan ji!/ })).toHaveAttribute('href', `/diary/${e.id}`);
   expect(screen.getByRole('link', { name: 'Write about this series' })).toHaveAttribute('href', `/diary/new?series=${s.id}`);
   expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', `/series/${s.id}/edit`);
 });
