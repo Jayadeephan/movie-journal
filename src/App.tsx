@@ -19,7 +19,7 @@ import AddSeriesScreen from './series/AddSeriesScreen';
 import SeriesTicket from './series/SeriesTicket';
 import EditSeriesScreen from './series/EditSeriesScreen';
 import FindPosters from './posters/FindPosters';
-import { EmptyBoard } from './components/Illustrations';
+import VisionScreen from './vision/VisionScreen';
 
 const SCREEN_MSG = "Something went wrong on this screen. Your journal is safe: open another tab and come back.";
 const STORAGE_MSG = "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.";
@@ -65,7 +65,7 @@ function Shell() {
           <Route path="/diary" element={<DiaryList />} />
           <Route path="/diary/new" element={<EntryEditor key="new" />} />
           <Route path="/diary/:id" element={<EntryEditor />} />
-          <Route path="/vision" element={<VisionSoon />} />
+          <Route path="/vision" element={<VisionScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/posters" element={<FindPosters />} />
         </Routes>
@@ -73,16 +73,6 @@ function Shell() {
       </main>
       <TabBar />
     </div>
-  );
-}
-
-function VisionSoon() {
-  return (
-    <section className="screen empty">
-      <EmptyBoard />
-      <h1>Vision board</h1>
-      <p>Your collage of pictures, quotes and dreams is coming soon.</p>
-    </section>
   );
 }
 
