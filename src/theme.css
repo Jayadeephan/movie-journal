@@ -529,7 +529,7 @@ textarea.page, .page {
 .board-item.editing { touch-action: none; }
 .item-face {
   display: block; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit;
-  cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none;
+  cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 .item-face:active { cursor: grabbing; }
 .item-face:focus-visible { outline: calc(2px * var(--inv, 1)) solid var(--accent); outline-offset: calc(4px * var(--inv, 1)); }
