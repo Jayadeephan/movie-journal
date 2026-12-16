@@ -1,7 +1,9 @@
-import type { CSSProperties } from 'react';
+import { useContext, type CSSProperties } from 'react';
 import type { BoardItem } from '../types';
 import { useBlobUrl } from '../db/blobs';
 import { PICTURE_W, WORDS_MAX_W } from '../lib/board';
+import { PageScale } from './usePageScale';
+import { useItemGestures } from './useItemGestures';
 
 export function itemTransform(p: { x: number; y: number; scale: number; rotate: number }): string {
   return `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${p.rotate}deg) scale(${p.scale})`;
@@ -26,6 +28,29 @@ export default function BoardItemView({ item }: { item: BoardItem }) {
   return (
     <div className={`board-item ${item.kind}`} style={style}>
       <ItemFace item={item} />
+    </div>
+  );
+}
+
+interface EditableProps {
+  item: BoardItem;
+  selected: boolean;
+  onSelect: () => void;
+  onDelete: () => void;
+}
+
+/** A piece in edit mode: a button she can tap, drag, pinch, nudge with arrow keys or delete. */
+export function EditableItem({ item, selected, onSelect, onDelete }: EditableProps) {
+  const pageScale = useContext(PageScale);
+  const { pose, face, handle } = useItemGestures(item, onSelect, onDelete);
+  const style = { transform: itemTransform(pose), zIndex: item.z, '--inv': 1 / (pose.scale * pageScale) } as CSSProperties;
+  const name = item.kind === 'picture' ? 'Picture' : `Words: ${item.text}`;
+  return (
+    <div className={`board-item ${item.kind} editing${selected ? ' selected' : ''}`} style={style}>
+      <button type="button" className="item-face" aria-label={name} aria-pressed={selected} onClick={onSelect} {...face}>
+        <ItemFace item={item} />
+      </button>
+      {selected && <button type="button" className="item-handle" aria-label="Resize or rotate" {...handle} />}
     </div>
   );
 }

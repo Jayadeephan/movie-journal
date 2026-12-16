@@ -1,0 +1,128 @@
+import { useCallback, useState, type ChangeEvent } from 'react';
+import type { Board, BoardItem } from '../types';
+import { addItem, bringToFront, restoreItem, sendToBack, softDeleteItem, updateItem } from '../db/boards';
+import { putBlob } from '../db/blobs';
+import { compressImage, imageSize } from '../lib/image';
+import { frontZ, newPose } from '../lib/board';
+import { useUndoToast } from '../components/toast';
+import BoardSpread from './BoardSpread';
+import { EditableItem } from './BoardItemView';
+import WordsSheet, { type WordsValue } from './WordsSheet';
+
+const PHOTO_ERROR = "Couldn't add that photo. Try another.";
+
+interface Props {
+  board: Board;
+  items: BoardItem[];
+  onDone: () => void;
+}
+
+export default function BoardEditor({ board, items, onDone }: Props) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [page, setPage] = useState<0 | 1>(0);
+  const [sheet, setSheet] = useState<{ id?: string; initial?: WordsValue } | null>(null);
+  const [error, setError] = useState('');
+  const toast = useUndoToast();
+  const sel = items.find((i) => i.id === selected);
+
+  const onPage = (p: 0 | 1) => items.filter((i) => i.page === p);
+  const place = (p: 0 | 1) => ({
+    ...newPose(onPage(p).length, Math.random),
+    boardId: board.id,
+    page: p,
+    z: frontZ(onPage(p).map((i) => i.z)),
+  });
+
+  const addPicture = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const blob = await compressImage(file, 1200);
+      const { w, h } = await imageSize(blob);
+      const blobId = await putBlob(blob);
+      await addItem({ ...place(page), kind: 'picture', blobId, aspect: h / w });
+      setError('');
+    } catch {
+      setError(PHOTO_ERROR);
+    }
+  };
+
+  const submitWords = async (v: WordsValue) => {
+    const id = sheet?.id;
+    setSheet(null);
+    if (id) await updateItem(id, { text: v.text, style: v.style, tone: v.tone });
+    else await addItem({ ...place(page), kind: 'words', ...v });
+  };
+
+  const remove = useCallback(
+    (id: string) => {
+      setSelected(null);
+      void softDeleteItem(id);
+      toast('Removed from your board', () => void restoreItem(id));
+    },
+    [toast],
+  );
+
+  const toOtherPage = async (item: BoardItem) => {
+    const other = item.page === 0 ? 1 : 0;
+    setSelected(null);
+    await updateItem(item.id, { page: other, z: frontZ(onPage(other).map((i) => i.z)) });
+  };
+
+  return (
+    <>
+      <div className="edit-dock">
+        {sel && (
+          <div className="item-bar" role="toolbar" aria-label="Selected piece">
+            <button type="button" className="btn small ghost" onClick={() => void bringToFront(sel.id)}>Bring to front</button>
+            <button type="button" className="btn small ghost" onClick={() => void sendToBack(sel.id)}>Send to back</button>
+            <button type="button" className="btn small ghost" onClick={() => void toOtherPage(sel)}>Move to page {sel.page === 0 ? 2 : 1}</button>
+            {sel.kind === 'words' && (
+              <button
+                type="button"
+                className="btn small ghost"
+                onClick={() => setSheet({ id: sel.id, initial: { text: sel.text ?? '', style: sel.style ?? 'strip', tone: sel.tone } })}
+              >
+                Edit words
+              </button>
+            )}
+            <button type="button" className="btn small danger" onClick={() => remove(sel.id)}>Delete</button>
+          </div>
+        )}
+        <div className="edit-bar" role="toolbar" aria-label="Edit board">
+          <label className="btn small ghost file-btn">
+            <span aria-hidden="true">+ Picture</span>
+            <input type="file" accept="image/*" aria-label="Add picture" onChange={(e) => void addPicture(e)} />
+          </label>
+          <button type="button" className="btn small ghost" aria-label="Add words" onClick={() => setSheet({})}>+ Words</button>
+          <button type="button" className="btn small" onClick={onDone}>Done</button>
+        </div>
+      </div>
+      {error && <p className="error" role="alert">{error}</p>}
+      <BoardSpread
+        items={items}
+        onPage={setPage}
+        onBackground={(p) => {
+          setSelected(null);
+          setPage(p);
+        }}
+        renderPage={(p) =>
+          onPage(p).map((i) => (
+            <EditableItem
+              key={i.id}
+              item={i}
+              selected={i.id === selected}
+              onSelect={() => {
+                setSelected(i.id);
+                setPage(i.page);
+              }}
+              onDelete={() => remove(i.id)}
+            />
+          ))
+        }
+      />
+      {sheet && <WordsSheet initial={sheet.initial} onSubmit={(v) => void submitWords(v)} onCancel={() => setSheet(null)} />}
+    </>
+  );
+}

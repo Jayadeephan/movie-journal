@@ -30,3 +30,12 @@ export async function compressImage(file: File, maxEdge = 1600, quality = 0.82):
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not read this photo'))), 'image/jpeg', quality),
   );
 }
+
+/** A photo's width and height in pixels. */
+export async function imageSize(blob: Blob): Promise<{ w: number; h: number }> {
+  const src = await decode(blob);
+  const size = { w: src.width, h: src.height };
+  if ('close' in src && typeof src.close === 'function') src.close();
+  if (!size.w || !size.h) throw new Error('Could not read this photo');
+  return size;
+}

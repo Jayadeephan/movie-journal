@@ -4,15 +4,18 @@ import { startBoard, useBoardItems, useBoards } from '../db/boards';
 import { todayLocal } from '../lib/dates';
 import { EmptyBoard } from '../components/Illustrations';
 import BoardSpread from './BoardSpread';
+import BoardEditor from './BoardEditor';
 
-function BoardView({ board }: { board: Board }) {
-  const items = useBoardItems(board.id);
-  return <BoardSpread items={items ?? []} />;
+function BoardView({ board, editing, onDone }: { board: Board; editing: boolean; onDone: () => void }) {
+  const items = useBoardItems(board.id) ?? [];
+  if (editing) return <BoardEditor board={board} items={items} onDone={onDone} />;
+  return <BoardSpread items={items} />;
 }
 
 export default function VisionScreen() {
   const boards = useBoards();
   const [picked, setPicked] = useState<number | null>(null);
+  const [editing, setEditing] = useState(false);
   if (!boards) return null;
 
   const today = todayLocal();
@@ -24,30 +27,34 @@ export default function VisionScreen() {
   const board = boards.find((b) => b.year === year);
   const offerNext = december && year === thisYear && !boards.some((b) => b.year === thisYear + 1);
 
+  const go = (y: number) => {
+    setEditing(false);
+    setPicked(y);
+  };
   const start = async (y: number) => {
     await startBoard(y);
-    setPicked(y);
+    go(y);
   };
 
   return (
-    <section className="screen vision">
+    <section className={`screen vision${editing ? ' editing' : ''}`}>
       <div className="wall-head">
         <h1>{year} vision board</h1>
         <div className="year-switch">
-          <button type="button" className="icon-btn" aria-label="Previous year" disabled={i === years.length - 1} onClick={() => setPicked(years[i + 1])}>‹</button>
-          <button type="button" className="icon-btn" aria-label="Next year" disabled={i <= 0} onClick={() => setPicked(years[i - 1])}>›</button>
+          <button type="button" className="icon-btn" aria-label="Previous year" disabled={i === years.length - 1} onClick={() => go(years[i + 1])}>‹</button>
+          <button type="button" className="icon-btn" aria-label="Next year" disabled={i <= 0} onClick={() => go(years[i - 1])}>›</button>
         </div>
       </div>
-      {(board || offerNext) && (
+      {!editing && (board || offerNext) && (
         <div className="vision-actions">
-          {board && <button type="button" className="btn small">Edit</button>}
+          {board && <button type="button" className="btn small" onClick={() => setEditing(true)}>Edit</button>}
           {offerNext && (
             <button type="button" className="btn ghost small" onClick={() => void start(thisYear + 1)}>Start your {thisYear + 1} board</button>
           )}
         </div>
       )}
       {board ? (
-        <BoardView key={board.id} board={board} />
+        <BoardView key={board.id} board={board} editing={editing} onDone={() => setEditing(false)} />
       ) : (
         <div className="empty vision-empty">
           <EmptyBoard />
