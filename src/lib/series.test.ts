@@ -24,12 +24,19 @@ test('finishedByMonth groups finished and dropped by finish month', () => {
   ]);
 });
 
-test('seriesRecapLine counts seasons and names the usual service', () => {
-  const done = (place: string, status: 'finished' | 'dropped' = 'finished') =>
-    series({ startedOn: '2026-12-01', finishedOn: '2026-12-10', status, place });
-  expect(seriesRecapLine([done('Netflix'), done('Netflix'), done('Prime Video'), done('ZEE5', 'dropped')])).toBe('3 seasons · mostly Netflix');
-  expect(seriesRecapLine([done('Netflix')])).toBe('1 season');
-  expect(seriesRecapLine([done('Netflix'), done('ZEE5')])).toBe('2 seasons');
+test('seriesRecapLine counts shows and names the usual service', () => {
+  const done = (place: string, status: 'finished' | 'dropped' = 'finished', title?: string) =>
+    series({ startedOn: '2026-12-01', finishedOn: '2026-12-10', status, place, ...(title ? { title } : {}) });
+  expect(seriesRecapLine([done('Netflix'), done('Netflix'), done('Prime Video'), done('ZEE5', 'dropped')])).toBe('3 shows · mostly Netflix');
+  expect(seriesRecapLine([done('Netflix')])).toBe('1 show');
+  expect(seriesRecapLine([done('Netflix'), done('ZEE5')])).toBe('2 shows');
+});
+
+test('two seasons of the same show count as one show', () => {
+  const done = (title: string, place: string) =>
+    series({ title, startedOn: '2026-12-01', finishedOn: '2026-12-10', status: 'finished', place });
+  expect(seriesRecapLine([done('Bridgerton', 'Netflix'), done('bridgerton ', 'Netflix'), done('Gullak', 'SonyLIV')])).toBe('2 shows');
+  expect(seriesRecapLine([done('Bridgerton', 'Netflix'), done('Bridgerton', 'Netflix')])).toBe('1 show');
 });
 
 test('seasonLabel without a season is empty', () => {

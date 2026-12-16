@@ -33,7 +33,7 @@ test('watching shelf and finished wall', async () => {
   const months = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent).filter((t) => t !== 'Watching now');
   expect(months).toEqual(['December', 'November']);
   expect(screen.getByText('Dropped')).toBeInTheDocument();
-  expect(screen.getByText('1 season')).toBeInTheDocument();
+  expect(screen.getByText('1 show')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Add a series' })).toHaveAttribute('href', '/series/new');
 });
 
