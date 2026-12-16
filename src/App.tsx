@@ -18,6 +18,7 @@ import SeriesWall from './series/SeriesWall';
 import AddSeriesScreen from './series/AddSeriesScreen';
 import SeriesTicket from './series/SeriesTicket';
 import EditSeriesScreen from './series/EditSeriesScreen';
+import FindPosters from './posters/FindPosters';
 import { EmptyBoard } from './components/Illustrations';
 
 const SCREEN_MSG = "Something went wrong on this screen. Your journal is safe: open another tab and come back.";
@@ -66,6 +67,7 @@ function Shell() {
           <Route path="/diary/:id" element={<EntryEditor />} />
           <Route path="/vision" element={<VisionSoon />} />
           <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="/posters" element={<FindPosters />} />
         </Routes>
         </ScreenBoundary>
       </main>
