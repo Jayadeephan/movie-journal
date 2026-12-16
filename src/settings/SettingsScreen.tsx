@@ -134,6 +134,7 @@ function Name() {
         <label htmlFor="st-name" className="label">Your name</label>
         <input
           id="st-name"
+          className="input"
           value={name}
           autoComplete="given-name"
           placeholder="For the greeting on Home"

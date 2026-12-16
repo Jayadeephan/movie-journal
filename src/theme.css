@@ -180,7 +180,7 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .month-head .sub { font-size: 14px; }
 .wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
 @media (min-width: 600px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 900px) { .wall { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 28px 22px; } }
+@media (min-width: 900px) { .wall { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 28px 22px; } }
 .poster-card { display: flex; flex-direction: column; gap: 4px; color: inherit; text-decoration: none; }
 .poster {
   position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: var(--surface);
@@ -297,6 +297,8 @@ textarea.page, .page {
 /* Settings and PIN */
 .card { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
 .card p { margin: 0; }
+.card .input { background: var(--bg); }
+.card > .btn { align-self: flex-start; }
 .error { color: var(--danger); font-weight: 700; margin: 0; }
 .pin-gate { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px; max-width: 320px; margin: 0 auto; padding: 24px; }
 .pin-input { font-size: 28px; letter-spacing: .4em; text-align: center; }
@@ -358,9 +360,25 @@ textarea.page, .page {
 .teaser-tiles i:nth-child(3) { background: var(--paper); border: 1px solid var(--line); }
 .teaser-tiles i:nth-child(4) { background: var(--accent); opacity: .6; }
 @media (min-width: 900px) {
-  .home { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
-  .home-head, .quick { grid-column: 1 / -1; }
-  .quick { grid-template-columns: repeat(2, minmax(0, 280px)); }
+  /* Two equal columns. The latest movie sits beside this month's numbers and the
+     vision board, which stretch to its height, so neither side looks bigger. */
+  .home {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px;
+    grid-template-areas: "head head" "quick quick" "latest month" "latest vision" "watching watching" "memories memories";
+    grid-template-rows: auto auto auto 1fr auto auto;
+  }
+  .home-head { grid-area: head; }
+  .quick { grid-area: quick; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .home-latest { grid-area: latest; }
+  .home-month { grid-area: month; }
+  .home-vision { grid-area: vision; }
+  .home-watching { grid-area: watching; }
+  .home-memories { grid-area: memories; }
+  .home:not(:has(.home-month)) .home-vision { grid-row: 3 / 5; }
+  .home-latest .hero { flex: 1; }
+  .home-vision .vision-teaser { flex: 1; flex-direction: column; justify-content: center; text-align: center; gap: 18px; padding: 24px; }
+  .home-vision .teaser-tiles { grid-template-columns: 40px 40px; gap: 6px; }
+  .home-vision .teaser-tiles i { height: 40px; border-radius: 6px; }
 }
 
 /* Series */
@@ -386,6 +404,11 @@ textarea.page, .page {
 .ticket-season { margin: 0; font: 800 18px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #14514a; }
 .ticket.dropped .ticket-poster { opacity: .55; filter: grayscale(.5); }
 @media (min-width: 600px) { .shelf-row > li { flex-basis: 180px; } }
+/* On wide screens the Watching now shelf uses the same card size as the walls below it. */
+@media (min-width: 900px) {
+  .shelf-row { gap: 22px; }
+  .shelf-row > li { flex-basis: calc((100% - 88px) / 5); }
+}
 
 /* Find posters */
 .find-pill {

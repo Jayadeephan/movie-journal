@@ -103,3 +103,10 @@ test('no poster link when every movie has a poster', async () => {
   await screen.findByRole('heading', { level: 1, name: '2026 on screen' });
   expect(screen.queryByRole('link', { name: /Find posters/ })).not.toBeInTheDocument();
 });
+
+test('no stray dot under a movie with no place', async () => {
+  await addMovie({ title: 'Adarsha Kutumbam', watchedOn: '2026-12-02', venue: 'streaming', place: '' });
+  const { container } = ui();
+  await screen.findByRole('heading', { level: 1, name: '2026 on screen' });
+  expect(container.querySelector('.poster-place')).toBeNull();
+});

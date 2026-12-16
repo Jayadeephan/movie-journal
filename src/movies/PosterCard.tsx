@@ -11,17 +11,19 @@ export function shortDate(iso: string): string {
 export default function PosterCard({ movie }: { movie: Movie }) {
   const url = useBlobUrl(movie.posterId);
   return (
-    <Link to={`/movies/${movie.id}`} className="poster-card" aria-label={`${movie.title}, ${shortDate(movie.watchedOn)}, ${movie.place}`}>
+    <Link to={`/movies/${movie.id}`} className="poster-card" aria-label={[movie.title, shortDate(movie.watchedOn), movie.place].filter(Boolean).join(', ')}>
       <div className="poster">
         {url ? <img src={url} alt="" /> : <TitleCard title={movie.title} venue={movie.venue} />}
         <span className="date-chip">{shortDate(movie.watchedOn)}</span>
         <span className="poster-shine" aria-hidden="true" />
       </div>
       {url && <span className="poster-title">{movie.title}</span>}
-      <span className="poster-place">
-        <span className={`venue-dot ${movie.venue}`} aria-hidden="true" />
-        {movie.place}
-      </span>
+      {movie.place.trim() && (
+        <span className="poster-place">
+          <span className={`venue-dot ${movie.venue}`} aria-hidden="true" />
+          {movie.place}
+        </span>
+      )}
     </Link>
   );
 }

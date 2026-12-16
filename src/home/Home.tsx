@@ -70,7 +70,7 @@ export default function Home() {
       </div>
 
       {movies && (
-        <section aria-labelledby="h-latest" className="home-block">
+        <section aria-labelledby="h-latest" className="home-block home-latest">
           <h2 id="h-latest">Latest movie</h2>
           {latest ? (
             <LatestMovie movie={latest} />
@@ -84,7 +84,7 @@ export default function Home() {
       )}
 
       {watching.length > 0 && (
-        <section aria-labelledby="h-watching" className="home-block">
+        <section aria-labelledby="h-watching" className="home-block home-watching">
           <h2 id="h-watching">Currently watching</h2>
           <ul className="shelf-row">
             {watching.map((s) => (
@@ -95,7 +95,7 @@ export default function Home() {
       )}
 
       {memories.length > 0 && (
-        <section aria-labelledby="h-otd" className="home-block">
+        <section aria-labelledby="h-otd" className="home-block home-memories">
           <h2 id="h-otd">On this day</h2>
           <ul className="memories">
             {memories.map((m) => (
@@ -112,19 +112,22 @@ export default function Home() {
       )}
 
       {recap && recap.films > 0 && (
-        <section aria-labelledby="h-month" className="home-block">
+        <section aria-labelledby="h-month" className="home-block home-month">
           <h2 id="h-month">{monthName} so far</h2>
           <YearStats {...recap} label={`${monthName} in numbers`} />
         </section>
       )}
 
-      <Link to="/vision" className="vision-teaser">
-        <span className="teaser-tiles" aria-hidden="true"><i /><i /><i /><i /></span>
-        <span>
-          <strong>Vision board</strong>
-          <span className="sub">Pictures, quotes and dreams. Coming soon.</span>
-        </span>
-      </Link>
+      <section aria-labelledby="h-vision" className="home-block home-vision">
+        <h2 id="h-vision">Vision board</h2>
+        <Link to="/vision" className="vision-teaser" aria-label="Vision board, coming soon">
+          <span className="teaser-tiles" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span>
+            <strong>Your dreams, on one page</strong>
+            <span className="sub">Pictures, quotes and goals. Coming soon.</span>
+          </span>
+        </Link>
+      </section>
     </section>
   );
 }

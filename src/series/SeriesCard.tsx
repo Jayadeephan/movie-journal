@@ -17,10 +17,12 @@ export default function SeriesCard({ series }: { series: Series }) {
         <span className="poster-shine" aria-hidden="true" />
       </div>
       {url && <span className="poster-title">{series.title}</span>}
-      <span className="poster-place">
-        <span className="venue-dot streaming" aria-hidden="true" />
-        {series.place}
-      </span>
+      {series.place.trim() && (
+        <span className="poster-place">
+          <span className="venue-dot streaming" aria-hidden="true" />
+          {series.place}
+        </span>
+      )}
     </Link>
   );
 }
