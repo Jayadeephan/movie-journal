@@ -16,7 +16,8 @@ export default function FindPosters() {
   const series = useSeries();
   // Entries she skipped or just saved during this visit.
   const [passed, setPassed] = useState<Set<string>>(() => new Set());
-  const [query, setQuery] = useState<{ for: string; text: string } | null>(null);
+  // The name she typed for this entry; n counts searches so the same name can be retried.
+  const [query, setQuery] = useState<{ for: string; text: string; n: number } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [found, setFound] = useState<Found | null>(null);
   const [failedFor, setFailedFor] = useState<string | null>(null);
@@ -30,13 +31,14 @@ export default function FindPosters() {
   const itemKey = item ? keyOf(item) : '';
   const kind = item?.kind;
   const text = item ? (query?.for === itemKey ? query.text : item.title) : '';
-  const searchKey = `${itemKey}|${text}`;
+  const attempt = item && query?.for === itemKey ? query.n : 0;
+  const searchKey = `${itemKey}|${text}|${attempt}`;
   const canSearch = hasTmdb();
 
   useEffect(() => {
     if (!itemKey || !canSearch) return;
     const ctrl = new AbortController();
-    const key = `${itemKey}|${text}`;
+    const key = `${itemKey}|${text}|${attempt}`;
     (kind === 'series' ? searchSeries : searchMovies)(text, ctrl.signal)
       .then((rs) => {
         if (!ctrl.signal.aborted) setFound({ for: key, ok: true, results: rs.filter((r) => r.posterPath).slice(0, 6) });
@@ -45,7 +47,7 @@ export default function FindPosters() {
         if (!ctrl.signal.aborted) setFound({ for: key, ok: false });
       });
     return () => ctrl.abort();
-  }, [itemKey, kind, text, canSearch]);
+  }, [itemKey, kind, text, attempt, canSearch]);
 
   function pass(key: string) {
     setPassed((p) => new Set(p).add(key));
@@ -71,7 +73,7 @@ export default function FindPosters() {
   function searchAgain(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const value = String(new FormData(e.currentTarget).get('q') ?? '').trim();
-    if (value) setQuery({ for: itemKey, text: value });
+    if (value) setQuery((q) => ({ for: itemKey, text: value, n: (q?.for === itemKey ? q.n : 0) + 1 }));
   }
 
   const doneLink = (

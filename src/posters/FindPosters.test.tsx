@@ -143,3 +143,15 @@ test('skipping the last one does not claim every entry has a poster', async () =
   expect(await screen.findByText("That's the end of the list. Skipped ones will be here next time.")).toBeInTheDocument();
   expect(screen.queryByText('Every movie and series has a poster.')).not.toBeInTheDocument();
 });
+
+test('after a failed search, searching the same name again retries', async () => {
+  await two();
+  vi.mocked(searchMovies).mockRejectedValueOnce(new Error('offline'));
+  const u = userEvent.setup();
+  ui();
+  expect(await screen.findByText("Couldn't search right now. Check the internet and try again.")).toBeInTheDocument();
+  await u.click(screen.getByRole('button', { name: 'Search a different name' }));
+  await u.click(screen.getByRole('button', { name: 'Search' }));
+  expect(await screen.findByRole('button', { name: 'Trap (2024)' })).toBeInTheDocument();
+  expect(searchMovies).toHaveBeenCalledTimes(2);
+});
