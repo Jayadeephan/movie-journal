@@ -14,6 +14,8 @@ import TitleCard from '../movies/TitleCard';
 import YearStats from '../movies/YearStats';
 import { shortDate } from '../movies/PosterCard';
 import { EmptyReel } from '../components/Illustrations';
+import { boardId, useBoardItems, useBoards } from '../db/boards';
+import BoardPage from '../vision/BoardPage';
 
 function LatestMovie({ movie }: { movie: Movie }) {
   const url = useBlobUrl(movie.posterId);
@@ -50,6 +52,9 @@ export default function Home() {
   const memories = movies && entries ? onThisDay(movies, entries, today, series ?? []) : [];
   const watching = series ? watchingNow(series) : [];
   const recap = movies ? monthRecap(movies, monthKey(today)) : null;
+  const year = Number(today.slice(0, 4));
+  const board = useBoards()?.find((b) => b.year === year);
+  const boardItems = useBoardItems(boardId(year)) ?? [];
 
   return (
     <section className="screen home">
@@ -120,13 +125,26 @@ export default function Home() {
 
       <section aria-labelledby="h-vision" className="home-block home-vision">
         <h2 id="h-vision">Vision board</h2>
-        <Link to="/vision" className="vision-teaser" aria-label="Vision board, coming soon">
-          <span className="teaser-tiles" aria-hidden="true"><i /><i /><i /><i /></span>
-          <span>
-            <strong>Your dreams, on one page</strong>
-            <span className="sub">Pictures, quotes and goals. Coming soon.</span>
-          </span>
-        </Link>
+        {board ? (
+          <Link to="/vision" className="vision-teaser has-board" aria-label={`Vision board: your ${year} board`}>
+            <span className="mini-spread" aria-hidden="true">
+              <BoardPage items={boardItems} page={0} />
+              <BoardPage items={boardItems} page={1} />
+            </span>
+            <span>
+              <strong>Your {year} board</strong>
+              <span className="sub">The year you want, at a glance.</span>
+            </span>
+          </Link>
+        ) : (
+          <Link to="/vision" className="vision-teaser" aria-label={`Vision board: start your ${year} board`}>
+            <span className="teaser-tiles" aria-hidden="true"><i /><i /><i /><i /></span>
+            <span>
+              <strong>Your dreams, on one page</strong>
+              <span className="sub">Start your {year} board</span>
+            </span>
+          </Link>
+        )}
       </section>
     </section>
   );

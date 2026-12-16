@@ -359,6 +359,13 @@ textarea.page, .page {
 .teaser-tiles i:nth-child(2) { background: var(--teal); }
 .teaser-tiles i:nth-child(3) { background: var(--paper); border: 1px solid var(--line); }
 .teaser-tiles i:nth-child(4) { background: var(--accent); opacity: .6; }
+.vision-teaser.has-board { flex-direction: column; align-items: stretch; gap: 12px; }
+.mini-spread {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 3px; overflow: hidden; pointer-events: none;
+  box-shadow: 0 10px 22px -12px var(--shadow), 0 1px 3px var(--shadow);
+}
+.mini-spread .board-page:first-child { box-shadow: inset -14px 0 16px -12px rgba(70,40,15,.45); }
+.mini-spread .board-page:last-child { box-shadow: inset 14px 0 16px -12px rgba(70,40,15,.45); }
 @media (min-width: 900px) {
   /* Two equal columns. The latest movie sits beside this month's numbers and the
      vision board, which stretch to its height, so neither side looks bigger. */
@@ -377,6 +384,7 @@ textarea.page, .page {
   .home:not(:has(.home-month)) .home-vision { grid-row: 3 / 5; }
   .home-latest .hero { flex: 1; }
   .home-vision .vision-teaser { flex: 1; flex-direction: column; justify-content: center; text-align: center; gap: 18px; padding: 24px; }
+  .home-vision .vision-teaser.has-board { justify-content: flex-start; text-align: left; gap: 14px; padding: 18px; }
   .home-vision .teaser-tiles { grid-template-columns: 40px 40px; gap: 6px; }
   .home-vision .teaser-tiles i { height: 40px; border-radius: 6px; }
 }

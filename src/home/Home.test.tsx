@@ -5,6 +5,7 @@ import { addMovie } from '../db/movies';
 import { addEntry } from '../db/diary';
 import { addSeries } from '../db/series';
 import { setName } from '../lib/profile';
+import { addItem, startBoard } from '../db/boards';
 import Home from './Home';
 
 beforeEach(async () => {
@@ -70,4 +71,21 @@ test('currently watching is hidden when nothing is in progress', async () => {
   ui();
   await screen.findByRole('region', { name: 'Latest movie' });
   expect(screen.queryByRole('region', { name: 'Currently watching' })).not.toBeInTheDocument();
+});
+
+test("Home shows a preview of this year's board", async () => {
+  const b = await startBoard(2026);
+  await addItem({ boardId: b.id, page: 0, kind: 'words', x: 300, y: 400, scale: 1, rotate: 0, z: 0, text: 'abundance', style: 'strip' });
+  ui();
+  const link = await screen.findByRole('link', { name: /Vision board/ });
+  expect(await within(link).findByText('abundance')).toBeInTheDocument();
+  expect(link).toHaveTextContent('Your 2026 board');
+  expect(link).toHaveAttribute('href', '/vision');
+});
+
+test('Home invites her to start this year\'s board when there is none', async () => {
+  ui();
+  const link = await screen.findByRole('link', { name: /Vision board/ });
+  expect(link).toHaveTextContent('Start your 2026 board');
+  expect(link).not.toHaveTextContent('Coming soon');
 });
