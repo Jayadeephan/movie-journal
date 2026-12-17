@@ -19,6 +19,7 @@ import AddSeriesScreen from './series/AddSeriesScreen';
 import SeriesTicket from './series/SeriesTicket';
 import EditSeriesScreen from './series/EditSeriesScreen';
 import FindPosters from './posters/FindPosters';
+import WrappedScreen from './wrapped/WrappedScreen';
 import VisionScreen from './vision/VisionScreen';
 import { SyncPill, SyncProvider } from './sync/SyncProvider';
 
@@ -70,6 +71,7 @@ function Shell() {
           <Route path="/vision" element={<VisionScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/posters" element={<FindPosters />} />
+          <Route path="/wrapped/:year" element={<WrappedScreen />} />
         </Routes>
         </ScreenBoundary>
       </main>
