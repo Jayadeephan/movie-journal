@@ -586,3 +586,8 @@ textarea.page, .page {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 13px/1 var(--body);
 }
 .sync-pill::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--coral); vertical-align: 1px; }
+.sync-account { margin: 0; overflow-wrap: anywhere; }
+.sync-status { margin: 0; font-weight: 700; color: var(--muted); }
+.sync-status.synced::before { content: '✓ '; color: var(--teal); }
+.sync-status.error { color: var(--danger); }
+.sync-leave p { margin: 0 0 8px; font-weight: 700; }

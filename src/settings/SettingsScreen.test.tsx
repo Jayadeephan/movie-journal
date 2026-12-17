@@ -6,13 +6,14 @@ import { hasPin } from '../lib/pin';
 import { addMovie } from '../db/movies';
 import { addSeries } from '../db/series';
 import SettingsScreen from './SettingsScreen';
+import { SyncProvider } from '../sync/SyncProvider';
 
 beforeEach(async () => {
   await resetDb();
   localStorage.clear();
 });
 
-const ui = () => render(<MemoryRouter><SettingsScreen /></MemoryRouter>);
+const ui = () => render(<SyncProvider><MemoryRouter><SettingsScreen /></MemoryRouter></SyncProvider>);
 
 test('restoring a bad file shows why, in plain words', async () => {
   const u = userEvent.setup();

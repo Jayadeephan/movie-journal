@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { useMovies } from '../db/movies';
 import { useSeries } from '../db/series';
 import { posterQueue } from '../lib/posters';
+import SyncCard from './SyncCard';
 
 function Backup() {
   const [msg, setMsg] = useState('');
@@ -179,6 +180,7 @@ export default function SettingsScreen() {
     <section className="screen narrow">
       <h1>Settings</h1>
       <Name />
+      <SyncCard />
       <Backup />
       <Posters />
       <Pin />
