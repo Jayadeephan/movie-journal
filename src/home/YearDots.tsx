@@ -5,9 +5,20 @@ import { useSeries } from '../db/series';
 import { useEntries } from '../db/diary';
 import { monthsOf, yearDays, type DayItem } from '../lib/home';
 import { formatDate, parseLocal } from '../lib/dates';
+import { useBlobUrl } from '../db/blobs';
 
 const longDay = (day: string) => parseLocal(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const hrefOf = (it: DayItem) => (it.kind === 'movie' ? `/movies/${it.id}` : it.kind === 'series' ? `/series/${it.id}` : `/diary/${it.id}`);
+
+function DayLink({ item }: { item: DayItem }) {
+  const url = useBlobUrl(item.posterId);
+  return (
+    <Link to={hrefOf(item)} className={`dots-item ${item.kind}`}>
+      {url && <img src={url} alt="" />}
+      <span>{item.title}</span>
+    </Link>
+  );
+}
 
 /** Her year as dots: one per day, lit when she watched or wrote something. */
 export default function YearDots({ year, today }: { year: number; today: string }) {
@@ -55,7 +66,7 @@ export default function YearDots({ year, today }: { year: number; today: string 
           <>
             <span className="dots-date">{formatDate(open)}</span>
             {chosen.items.map((it) => (
-              <Link key={`${it.kind}-${it.id}`} to={hrefOf(it)} className={`dots-item ${it.kind}`}>{it.title}</Link>
+              <DayLink key={`${it.kind}-${it.id}`} item={it} />
             ))}
           </>
         )}

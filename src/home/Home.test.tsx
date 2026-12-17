@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { resetDb } from '../test/resetDb';
 import { addMovie } from '../db/movies';
+import { putBlob } from '../db/blobs';
 import { addEntry } from '../db/diary';
 import { addSeries } from '../db/series';
 import { setName } from '../lib/profile';
@@ -137,4 +138,14 @@ test('hides the dots with no stories', async () => {
   ui();
   await screen.findByRole('link', { name: /Vision board/ });
   expect(screen.queryByRole('region', { name: '2026 in dots' })).not.toBeInTheDocument();
+});
+
+test('a tapped day shows the poster', async () => {
+  const posterId = await putBlob(new Blob(['p'], { type: 'image/jpeg' }));
+  await addMovie({ title: 'Salt Road', watchedOn: '2026-03-04', venue: 'theatre', place: 'PVR', posterId });
+  ui();
+  const dots = await screen.findByRole('region', { name: '2026 in dots' });
+  await userEvent.click(within(dots).getByRole('button', { name: '4 March: Salt Road' }));
+  const link = within(within(dots).getByRole('status')).getByRole('link', { name: 'Salt Road' });
+  await waitFor(() => expect(link.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/^blob:/)));
 });
