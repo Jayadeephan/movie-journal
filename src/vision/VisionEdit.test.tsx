@@ -193,3 +193,30 @@ test('edit words changes text and style', async () => {
   await u.click(within(sheet).getByRole('button', { name: 'Save' }));
   expect(await screen.findByText('gratitude')).toHaveClass('sticker', 'hand');
 });
+
+test('adds a sticker from the sticker sheet', async () => {
+  const u = await edit();
+  await u.click(screen.getByRole('button', { name: 'Add sticker' }));
+  const sheet = screen.getByRole('dialog', { name: 'Stickers' });
+  await u.click(within(sheet).getByRole('button', { name: 'Heart' }));
+  const page1 = screen.getByRole('region', { name: 'Page 1' });
+  expect(await within(page1).findByRole('button', { name: 'Sticker: Heart' })).toBeInTheDocument();
+  const [saved] = await listItems(B);
+  expect(saved).toMatchObject({ kind: 'sticker', sticker: 'heart', page: 0 });
+  expect(screen.queryByRole('dialog', { name: 'Stickers' })).not.toBeInTheDocument();
+});
+
+test('new photos get a polaroid frame, and the frame can be changed', async () => {
+  const u = await edit();
+  await u.upload(screen.getByLabelText('Add picture'), new File(['x'], 'p.png', { type: 'image/png' }));
+  await waitFor(async () => expect(await listItems(B)).toHaveLength(1));
+  const [saved] = await listItems(B);
+  expect(saved.frame).toBe('polaroid');
+  await u.click(await screen.findByRole('button', { name: 'Picture' }));
+  await u.click(screen.getByRole('button', { name: 'Frame: Polaroid' }));
+  expect(boards.updateItem).toHaveBeenLastCalledWith(saved.id, { frame: 'tape' });
+  await u.click(await screen.findByRole('button', { name: 'Frame: Taped' }));
+  expect(boards.updateItem).toHaveBeenLastCalledWith(saved.id, { frame: 'none' });
+  await u.click(await screen.findByRole('button', { name: 'Frame: Plain' }));
+  expect(boards.updateItem).toHaveBeenLastCalledWith(saved.id, { frame: 'polaroid' });
+});

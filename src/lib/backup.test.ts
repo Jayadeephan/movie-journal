@@ -151,3 +151,24 @@ test('a damaged board item is refused', async () => {
   await expect(importAll(textFile(JSON.stringify(v3)))).rejects.toThrow('This backup file is damaged.');
   expect(await db.boards.count()).toBe(0);
 });
+
+test('stickers and photo frames round-trip; unknown stickers are refused', async () => {
+  const board = await startBoard(2026);
+  const s = await addItem({ boardId: board.id, page: 0, kind: 'sticker', x: 10, y: 10, scale: 1, rotate: 5, z: 0, sticker: 'heart' });
+  const p = await addItem({ boardId: board.id, page: 0, kind: 'picture', x: 10, y: 10, scale: 1, rotate: 0, z: 1, blobId: 'b1', aspect: 1, frame: 'polaroid' });
+  const file = await asFile(await exportAll());
+  await resetDb();
+  await importAll(file);
+  expect(await db.boardItems.get(s.id)).toEqual(s);
+  expect(await db.boardItems.get(p.id)).toEqual(p);
+
+  await resetDb();
+  const now = '2026-12-15T00:00:00.000Z';
+  const bad = (extra: object) => ({
+    app: 'movie-journal', version: 3, exportedAt: now, movies: [], diary: [], series: [], blobs: [],
+    boards: [{ id: 'board-2026', year: 2026, createdAt: now, updatedAt: now }],
+    boardItems: [{ id: 'x', boardId: 'board-2026', page: 0, x: 1, y: 1, scale: 1, rotate: 0, z: 0, createdAt: now, updatedAt: now, ...extra }],
+  });
+  await expect(importAll(textFile(JSON.stringify(bad({ kind: 'sticker', sticker: 'dragon' }))))).rejects.toThrow('This backup file is damaged.');
+  await expect(importAll(textFile(JSON.stringify(bad({ kind: 'picture', blobId: 'b', frame: 'gold' }))))).rejects.toThrow('This backup file is damaged.');
+});

@@ -50,6 +50,8 @@ export interface Series {
 
 export type WordStyle = 'strip' | 'hand' | 'bold' | 'ink' | 'pink' | 'card';
 export type CardTone = 'sage' | 'dusk' | 'charcoal' | 'blush';
+export type PictureFrame = 'none' | 'polaroid' | 'tape';
+export type StickerName = 'star' | 'heart' | 'sparkle' | 'film' | 'moon' | 'flower' | 'sun' | 'ticket';
 
 /** One vision board per year; its id is always `board-<year>`. */
 export interface Board {
@@ -65,7 +67,7 @@ export interface BoardItem {
   id: string;
   boardId: string;
   page: 0 | 1;
-  kind: 'picture' | 'words';
+  kind: 'picture' | 'words' | 'sticker';
   x: number;
   y: number;
   scale: number;
@@ -73,9 +75,11 @@ export interface BoardItem {
   z: number;
   blobId?: string; // pictures
   aspect?: number; // pictures: height ÷ width
+  frame?: PictureFrame; // pictures; missing means none
   text?: string; // words
   style?: WordStyle; // words
   tone?: CardTone; // words in the card style
+  sticker?: StickerName; // stickers
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;

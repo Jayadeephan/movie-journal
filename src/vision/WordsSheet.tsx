@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import type { CardTone, WordStyle } from '../types';
 
@@ -34,7 +35,8 @@ export default function WordsSheet({ initial, onSubmit, onCancel }: Props) {
     if (ok) onSubmit({ text: text.trim(), style, tone: style === 'card' ? tone : undefined });
   };
 
-  return (
+  // Drawn on <body>: the screen's entry animation makes its own layer, which would trap the sheet under the tab bar.
+  return createPortal(
     <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onCancel()}>
       <form className="sheet" role="dialog" aria-modal="true" aria-label="Words" onSubmit={submit}>
         <label className="label" htmlFor={id}>Your words</label>
@@ -63,6 +65,7 @@ export default function WordsSheet({ initial, onSubmit, onCancel }: Props) {
           <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
         </div>
       </form>
-    </div>
+    </div>,
+    document.body,
   );
 }

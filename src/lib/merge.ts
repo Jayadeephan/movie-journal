@@ -63,6 +63,8 @@ const isSeries = (r: unknown): r is Series => {
 const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
 const STYLES = ['strip', 'hand', 'bold', 'ink', 'pink', 'card'];
 const TONES = ['sage', 'dusk', 'charcoal', 'blush'];
+const FRAMES = ['none', 'polaroid', 'tape'];
+const STICKERS = ['star', 'heart', 'sparkle', 'film', 'moon', 'flower', 'sun', 'ticket'];
 
 const isBoard = (r: unknown): r is Board => {
   if (!isRow(r)) return false;
@@ -75,7 +77,8 @@ const isBoardItem = (r: unknown): r is BoardItem => {
   const i = r as unknown as BoardItem;
   if (!(str(i.boardId) && str(i.createdAt) && (i.page === 0 || i.page === 1))) return false;
   if (![i.x, i.y, i.scale, i.rotate, i.z].every(num)) return false;
-  if (i.kind === 'picture') return str(i.blobId) && (i.aspect === undefined || num(i.aspect));
+  if (i.kind === 'picture') return str(i.blobId) && (i.aspect === undefined || num(i.aspect)) && (i.frame === undefined || FRAMES.includes(i.frame));
+  if (i.kind === 'sticker') return STICKERS.includes(i.sticker as string);
   if (i.kind === 'words') return str(i.text) && STYLES.includes(i.style as string) && (i.tone === undefined || TONES.includes(i.tone));
   return false;
 };

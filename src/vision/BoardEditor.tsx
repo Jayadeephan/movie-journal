@@ -1,5 +1,5 @@
 import { useCallback, useState, type ChangeEvent } from 'react';
-import type { Board, BoardItem } from '../types';
+import type { Board, BoardItem, PictureFrame, StickerName } from '../types';
 import { addItem, bringToFront, restoreItem, sendToBack, softDeleteItem, updateItem } from '../db/boards';
 import { putBlob } from '../db/blobs';
 import { compressImage, imageSize } from '../lib/image';
@@ -8,6 +8,10 @@ import { useUndoToast } from '../components/toast';
 import BoardSpread from './BoardSpread';
 import { EditableItem } from './BoardItemView';
 import WordsSheet, { type WordsValue } from './WordsSheet';
+import StickerSheet from './StickerSheet';
+
+const FRAME_NEXT: Record<PictureFrame, PictureFrame> = { none: 'polaroid', polaroid: 'tape', tape: 'none' };
+const FRAME_NAME: Record<PictureFrame, string> = { none: 'Plain', polaroid: 'Polaroid', tape: 'Taped' };
 
 const PHOTO_ERROR = "Couldn't add that photo. Try another.";
 
@@ -22,6 +26,7 @@ export default function BoardEditor({ board, items, onDone }: Props) {
   const [page, setPage] = useState<0 | 1>(0);
   const [sheet, setSheet] = useState<{ id?: string; initial?: WordsValue } | null>(null);
   const [error, setError] = useState('');
+  const [stickers, setStickers] = useState(false);
   const toast = useUndoToast();
   const sel = items.find((i) => i.id === selected);
 
@@ -41,7 +46,7 @@ export default function BoardEditor({ board, items, onDone }: Props) {
       const blob = await compressImage(file, 1200);
       const { w, h } = await imageSize(blob);
       const blobId = await putBlob(blob);
-      await addItem({ ...place(page), kind: 'picture', blobId, aspect: h / w });
+      await addItem({ ...place(page), kind: 'picture', blobId, aspect: h / w, frame: 'polaroid' });
       setError('');
     } catch {
       setError(PHOTO_ERROR);
@@ -53,6 +58,11 @@ export default function BoardEditor({ board, items, onDone }: Props) {
     setSheet(null);
     if (id) await updateItem(id, { text: v.text, style: v.style, tone: v.tone });
     else await addItem({ ...place(page), kind: 'words', ...v });
+  };
+
+  const addSticker = async (name: StickerName) => {
+    setStickers(false);
+    await addItem({ ...place(page), kind: 'sticker', sticker: name });
   };
 
   const remove = useCallback(
@@ -78,6 +88,15 @@ export default function BoardEditor({ board, items, onDone }: Props) {
             <button type="button" className="btn small ghost" onClick={() => void bringToFront(sel.id)}>Bring to front</button>
             <button type="button" className="btn small ghost" onClick={() => void sendToBack(sel.id)}>Send to back</button>
             <button type="button" className="btn small ghost" onClick={() => void toOtherPage(sel)}>Move to page {sel.page === 0 ? 2 : 1}</button>
+            {sel.kind === 'picture' && (
+              <button
+                type="button"
+                className="btn small ghost"
+                onClick={() => void updateItem(sel.id, { frame: FRAME_NEXT[sel.frame ?? 'none'] })}
+              >
+                Frame: {FRAME_NAME[sel.frame ?? 'none']}
+              </button>
+            )}
             {sel.kind === 'words' && (
               <button
                 type="button"
@@ -96,6 +115,7 @@ export default function BoardEditor({ board, items, onDone }: Props) {
             <input type="file" accept="image/*" aria-label="Add picture" onChange={(e) => void addPicture(e)} />
           </label>
           <button type="button" className="btn small ghost" aria-label="Add words" onClick={() => setSheet({})}>+ Words</button>
+          <button type="button" className="btn small ghost" aria-label="Add sticker" onClick={() => setStickers(true)}>+ Sticker</button>
           <button type="button" className="btn small" onClick={onDone}>Done</button>
         </div>
       </div>
@@ -122,6 +142,7 @@ export default function BoardEditor({ board, items, onDone }: Props) {
           ))
         }
       />
+      {stickers && <StickerSheet onPick={(n) => void addSticker(n)} onCancel={() => setStickers(false)} />}
       {sheet && <WordsSheet initial={sheet.initial} onSubmit={(v) => void submitWords(v)} onCancel={() => setSheet(null)} />}
     </>
   );
