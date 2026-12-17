@@ -16,6 +16,9 @@ import { shortDate } from '../movies/PosterCard';
 import { EmptyReel } from '../components/Illustrations';
 import { boardId, useBoardItems, useBoards } from '../db/boards';
 import BoardPage from '../vision/BoardPage';
+import TodayReminder from './TodayReminder';
+import WrappedBanner from './WrappedBanner';
+import YearDots from './YearDots';
 
 function LatestMovie({ movie }: { movie: Movie }) {
   const url = useBlobUrl(movie.posterId);
@@ -63,6 +66,11 @@ export default function Home() {
         <h1>{hello}</h1>
       </header>
 
+      <div className="home-top">
+        <TodayReminder year={year} today={today} />
+        <WrappedBanner today={today} />
+      </div>
+
       <div className="quick">
         <Link to="/movies/new" className="quick-btn movie">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z" /><path d="M14 5v14" strokeDasharray="2 2" /></svg>
@@ -87,6 +95,8 @@ export default function Home() {
           )}
         </section>
       )}
+
+      <YearDots year={year} today={today} />
 
       {watching.length > 0 && (
         <section aria-labelledby="h-watching" className="home-block home-watching">

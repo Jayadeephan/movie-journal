@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { resetDb } from '../test/resetDb';
 import { addMovie } from '../db/movies';
@@ -88,4 +89,52 @@ test('Home invites her to start this year\'s board when there is none', async ()
   const link = await screen.findByRole('link', { name: /Vision board/ });
   expect(link).toHaveTextContent('Start your 2026 board');
   expect(link).not.toHaveTextContent('Coming soon');
+});
+
+test("shows today's reminder from the board", async () => {
+  const b = await startBoard(2026);
+  await addItem({ boardId: b.id, page: 0, kind: 'words', x: 300, y: 400, scale: 1, rotate: 0, z: 0, text: 'Dream big', style: 'hand' });
+  ui();
+  const r = await screen.findByRole('region', { name: "Today's reminder" });
+  expect(within(r).getByText('Dream big')).toBeInTheDocument();
+  expect(within(r).getByRole('link', { name: 'See your board' })).toHaveAttribute('href', '/vision');
+});
+
+test('hides the reminder with no words', async () => {
+  const b = await startBoard(2026);
+  await addItem({ boardId: b.id, page: 0, kind: 'picture', x: 300, y: 400, scale: 1, rotate: 0, z: 0, blobId: 'x', aspect: 1 });
+  ui();
+  await screen.findByRole('link', { name: /Vision board/ });
+  expect(screen.queryByRole('region', { name: "Today's reminder" })).not.toBeInTheDocument();
+});
+
+test('offers Wrapped in December', async () => {
+  await addMovie({ title: 'Paper Moons', watchedOn: '2026-05-13', venue: 'streaming', place: 'Netflix' });
+  ui();
+  expect(await screen.findByRole('link', { name: /Your 2026, wrapped/ })).toHaveAttribute('href', '/wrapped/2026');
+});
+
+test('no Wrapped without a film that year', async () => {
+  await addMovie({ title: 'Paper Moons', watchedOn: '2025-05-13', venue: 'streaming', place: 'Netflix' });
+  ui();
+  await screen.findByRole('region', { name: 'Latest movie' });
+  expect(screen.queryByRole('link', { name: /wrapped/ })).not.toBeInTheDocument();
+});
+
+test('lights the days with a story', async () => {
+  const m = await addMovie({ title: 'Salt Road', watchedOn: '2026-03-04', venue: 'theatre', place: 'PVR' });
+  await addEntry({ date: '2026-03-04', body: 'x', photoIds: [] });
+  ui();
+  const dots = await screen.findByRole('region', { name: '2026 in dots' });
+  expect(within(dots).getByText('1 day with a story')).toBeInTheDocument();
+  await userEvent.click(within(dots).getByRole('button', { name: '4 March: Salt Road, Diary entry' }));
+  const line = within(dots).getByRole('status');
+  expect(line).toHaveTextContent('04-03-2026');
+  expect(within(line).getByRole('link', { name: 'Salt Road' })).toHaveAttribute('href', `/movies/${m.id}`);
+});
+
+test('hides the dots with no stories', async () => {
+  ui();
+  await screen.findByRole('link', { name: /Vision board/ });
+  expect(screen.queryByRole('region', { name: '2026 in dots' })).not.toBeInTheDocument();
 });
