@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { db } from '../db/db';
 import { clearSession, clientId, loadSession, requestToken, saveSession, tokenValid, type Session } from './auth';
 import { AuthLapsed, driveApi } from './drive';
-import { deleteRemote, syncOnce } from './engine';
+import { deleteRemote, syncOnce, type SyncProgress } from './engine';
 
 export type SyncState = 'off' | 'unconfigured' | 'needs-tap' | 'syncing' | 'synced' | 'error';
 
@@ -12,6 +12,8 @@ interface Sync {
   email?: string;
   lastSync?: string;
   error?: string;
+  /** While pictures are moving: how far along. */
+  progress?: SyncProgress;
   /** From a tap only: may open Google's sign-in popup. */
   signIn(): Promise<void>;
   syncNow(): Promise<void>;
@@ -34,6 +36,7 @@ export function SyncProvider({ children, delay = 4000 }: { children: ReactNode; 
   const [session, setSession] = useState<Session | null>(loadSession);
   const [state, setState] = useState<SyncState>(() => initial(loadSession()));
   const [error, setError] = useState<string>();
+  const [progress, setProgress] = useState<SyncProgress>();
   const running = useRef(false);
   const again = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -56,7 +59,7 @@ export function SyncProvider({ children, delay = 4000 }: { children: ReactNode; 
     running.current = true;
     setState('syncing');
     try {
-      await syncOnce(driveApi(s.token!));
+      await syncOnce(driveApi(s.token!), setProgress);
       store({ ...s, lastSync: new Date().toISOString() });
       setError(undefined);
       setState('synced');
@@ -70,6 +73,7 @@ export function SyncProvider({ children, delay = 4000 }: { children: ReactNode; 
       }
     } finally {
       running.current = false;
+      setProgress(undefined);
       if (again.current) {
         again.current = false;
         void run();
@@ -132,8 +136,8 @@ export function SyncProvider({ children, delay = 4000 }: { children: ReactNode; 
   }, []);
 
   const value = useMemo<Sync>(
-    () => ({ state, email: session?.email, lastSync: session?.lastSync, error, signIn, syncNow: run, signOut, deleteDriveCopy }),
-    [state, session, error, signIn, run, signOut, deleteDriveCopy],
+    () => ({ state, email: session?.email, lastSync: session?.lastSync, error, progress, signIn, syncNow: run, signOut, deleteDriveCopy }),
+    [state, session, error, progress, signIn, run, signOut, deleteDriveCopy],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -5,13 +5,16 @@ import type { Drive } from './drive';
 const JOURNAL = 'journal.json';
 const BLOB = 'blob-';
 
+/** Where the picture swap has got to. */
+export interface SyncProgress { dir: 'up' | 'down'; done: number; total: number }
+
 export interface SyncResult { pulled: number; pushed: boolean; blobsUp: number; blobsDown: number }
 
 /**
  * One round: take in Drive's newer edits, upload the journal if Drive's copy differs,
  * then swap missing photos both ways. Nothing is ever deleted, here or on Drive.
  */
-export async function syncOnce(drive: Drive): Promise<SyncResult> {
+export async function syncOnce(drive: Drive, onProgress?: (p: SyncProgress) => void): Promise<SyncResult> {
   const files = await drive.list();
   const journal = files.find((f) => f.name === JOURNAL);
 
@@ -42,22 +45,27 @@ export async function syncOnce(drive: Drive): Promise<SyncResult> {
   const remoteBlobs = new Map(files.filter((f) => f.name.startsWith(BLOB)).map((f) => [f.name.slice(BLOB.length), f]));
   const localIds = new Set((await db.blobs.toCollection().primaryKeys()) as string[]);
 
+  const toUp = [...localIds].filter((id) => !remoteBlobs.has(id));
   let blobsUp = 0;
-  for (const id of localIds) {
-    if (remoteBlobs.has(id)) continue;
+  if (toUp.length) onProgress?.({ dir: 'up', done: 0, total: toUp.length });
+  for (const [i, id] of toUp.entries()) {
     const b = await db.blobs.get(id);
-    if (!b) continue;
-    await drive.create(`${BLOB}${id}`, new Blob([b.bytes], { type: b.type }));
-    blobsUp++;
+    if (b) {
+      await drive.create(`${BLOB}${id}`, new Blob([b.bytes], { type: b.type }));
+      blobsUp++;
+    }
+    onProgress?.({ dir: 'up', done: i + 1, total: toUp.length });
   }
 
+  const toDown = [...remoteBlobs].filter(([id]) => !localIds.has(id));
   let blobsDown = 0;
-  for (const [id, f] of remoteBlobs) {
-    if (localIds.has(id)) continue;
+  if (toDown.length) onProgress?.({ dir: 'down', done: 0, total: toDown.length });
+  for (const [i, [id, f]] of toDown.entries()) {
     const data = await drive.read(f.id);
     const bytes = await data.arrayBuffer();
     if (!(await db.blobs.get(id))) await db.blobs.add({ id, type: f.mimeType || data.type, bytes, createdAt: new Date().toISOString() });
     blobsDown++;
+    onProgress?.({ dir: 'down', done: i + 1, total: toDown.length });
   }
 
   return { pulled, pushed, blobsUp, blobsDown };

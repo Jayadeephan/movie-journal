@@ -130,6 +130,16 @@ test('deleteRemote removes every file', async () => {
   expect(d.files.size).toBe(0);
 });
 
+test('reports picture progress as it uploads and downloads', async () => {
+  await putBlob(new Blob(['a'], { type: 'image/jpeg' }));
+  await putBlob(new Blob(['b'], { type: 'image/jpeg' }));
+  const d = new FakeDrive();
+  await d.create('blob-remote1', new Blob(['r'], { type: 'image/png' }));
+  const seen: string[] = [];
+  await syncOnce(d, (p) => seen.push(`${p.dir} ${p.done}/${p.total}`));
+  expect(seen).toEqual(['up 0/2', 'up 1/2', 'up 2/2', 'down 0/1', 'down 1/1']);
+});
+
 describe('driveApi', () => {
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -149,6 +159,13 @@ describe('driveApi', () => {
     });
     expect((await api.list()).map((f) => f.id)).toEqual(['1', '2']);
     expect(seen[0]).toContain('spaces=appDataFolder');
+  });
+
+  test('a request that never answers gives up after the time limit', async () => {
+    const api = driveApi('t', (_url, init) => new Promise((_res, rej) => {
+      init?.signal?.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError')));
+    }), 30);
+    await expect(api.list()).rejects.toThrow('Google Drive took too long to answer.');
   });
 
   test('other errors say what Drive answered', async () => {

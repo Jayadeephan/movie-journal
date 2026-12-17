@@ -36,7 +36,9 @@ export default function SyncCard() {
   }
 
   const status =
-    s.state === 'syncing' ? 'Syncing…'
+    s.state === 'syncing' && s.progress
+      ? `${s.progress.dir === 'up' ? 'Uploading' : 'Downloading'} pictures ${s.progress.done} of ${s.progress.total}…`
+    : s.state === 'syncing' ? 'Syncing…'
     : s.state === 'error' ? "Couldn't sync. Will try again."
     : s.state === 'needs-tap' ? 'Google needs a tap to carry on syncing.'
     : lastLine(s.lastSync);

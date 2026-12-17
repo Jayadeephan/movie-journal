@@ -91,3 +91,17 @@ test('a failed sync says so', async () => {
   ui();
   expect(await screen.findByText("Couldn't sync. Will try again.")).toBeInTheDocument();
 });
+
+test('shows picture progress while syncing', async () => {
+  signedIn();
+  let finish!: () => void;
+  vi.mocked(engine.syncOnce).mockImplementationOnce(async (_d, onProgress) => {
+    onProgress?.({ dir: 'up', done: 34, total: 100 });
+    await new Promise<void>((r) => { finish = r; });
+    return { pulled: 0, pushed: false, blobsUp: 100, blobsDown: 0 };
+  });
+  ui();
+  expect(await screen.findByText('Uploading pictures 34 of 100…')).toBeInTheDocument();
+  finish();
+  expect(await screen.findByText('Synced just now')).toBeInTheDocument();
+});
