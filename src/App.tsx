@@ -20,6 +20,7 @@ import SeriesTicket from './series/SeriesTicket';
 import EditSeriesScreen from './series/EditSeriesScreen';
 import FindPosters from './posters/FindPosters';
 import VisionScreen from './vision/VisionScreen';
+import { SyncPill, SyncProvider } from './sync/SyncProvider';
 
 const SCREEN_MSG = "Something went wrong on this screen. Your journal is safe: open another tab and come back.";
 const STORAGE_MSG = "This browser isn't letting the journal save. If you're in private browsing, open it in a normal tab.";
@@ -42,6 +43,7 @@ function Shell() {
     <div className="app">
       <header className="top">
         <span className="brand">Her movie journal</span>
+        <SyncPill />
         <Link to="/settings" className="icon-btn" aria-label="Settings">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="3" />
@@ -80,9 +82,11 @@ export default function App() {
   return (
     <PinGate>
       <ToastProvider>
-        <HashRouter>
-          <Shell />
-        </HashRouter>
+        <SyncProvider>
+          <HashRouter>
+            <Shell />
+          </HashRouter>
+        </SyncProvider>
       </ToastProvider>
     </PinGate>
   );

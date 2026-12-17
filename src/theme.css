@@ -579,3 +579,10 @@ textarea.page, .page {
   .sheet-backdrop { align-items: center; }
   .sheet { border-radius: 22px; padding: 24px; }
 }
+
+/* Drive sync */
+.sync-pill {
+  margin-left: auto; margin-right: 8px; min-height: 34px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 13px/1 var(--body);
+}
+.sync-pill::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--coral); vertical-align: 1px; }
