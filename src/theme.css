@@ -415,19 +415,27 @@ textarea.page, .page {
 .wrapped-banner-title { font: 800 30px/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
 .wrapped-banner .sub { color: rgba(255,247,238,.8); }
 .year-dots > .sub { margin: -6px 0 0; }
-.dots-grid { display: flex; flex-direction: column; gap: 5px; }
+.dots-grid { display: flex; flex-direction: column; }
 .dots-row { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 6px; }
 .dots-month { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.dots-days { display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); gap: 2px; }
-.dot { display: block; width: 100%; max-width: 12px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; justify-self: center; }
-.dot.empty { box-shadow: inset 0 0 0 1px var(--line); }
-.dot.future { opacity: .35; }
-.dot.movie { background: var(--coral); }
-.dot.series { background: var(--teal); }
-.dot.diary { background: color-mix(in srgb, var(--muted) 55%, transparent); }
-button.dot { cursor: pointer; transition: transform .15s var(--ease); }
-button.dot:hover, button.dot[aria-pressed='true'] { transform: scale(1.5); }
-.dot.today { outline: 2px solid var(--ink); outline-offset: 1px; }
+.dots-days { display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); }
+/* Each day fills its whole cell (full column width, 24px tall) so a tap anywhere near
+   the dot lands on it; the visible dot is drawn inside by ::before. */
+.dot { position: relative; display: block; height: 24px; width: 100%; padding: 0; border: 0; background: none; }
+.dot::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: min(78%, 12px); aspect-ratio: 1;
+  transform: translate(-50%, -50%); border-radius: 50%; transition: transform .15s var(--ease);
+}
+.dot.empty::before { box-shadow: inset 0 0 0 1px var(--line); }
+.dot.future::before { opacity: .35; }
+.dot.movie::before { background: var(--coral); }
+.dot.series::before { background: var(--teal); }
+.dot.diary::before { background: color-mix(in srgb, var(--muted) 55%, transparent); }
+button.dot { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.dot:hover::before, button.dot[aria-pressed='true']::before { transform: translate(-50%, -50%) scale(1.5); }
+button.dot:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+.dot.today::before { outline: 2px solid var(--ink); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .dot::before { transition: none; } }
 .dots-detail { margin: 0; min-height: 1.4em; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; }
 .dots-date { font-weight: 700; color: var(--muted); }
 .dots-item { font-weight: 700; color: var(--ink); }
