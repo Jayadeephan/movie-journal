@@ -27,7 +27,7 @@ export function pickWords(words: string[], seed: string): string | null {
 }
 
 export type DayKind = 'movie' | 'series' | 'diary';
-export interface DayItem { kind: DayKind; id: string; title: string; posterId?: string }
+export interface DayItem { kind: DayKind; id: string; title: string; posterId?: string; place?: string }
 export interface DayStory { kind: DayKind; items: DayItem[] }
 
 const RANK: Record<DayKind, number> = { movie: 0, series: 1, diary: 2 };
@@ -42,10 +42,10 @@ export function yearDays(year: number, movies: Movie[], series: Series[], entrie
     if (!list.some((x) => x.kind === it.kind && x.id === it.id)) list.push(it);
     days.set(day, list);
   };
-  for (const m of movies) if (alive(m)) add(m.watchedOn, { kind: 'movie', id: m.id, title: m.title, posterId: m.posterId });
+  for (const m of movies) if (alive(m)) add(m.watchedOn, { kind: 'movie', id: m.id, title: m.title, posterId: m.posterId, place: m.place });
   for (const s of series) {
     if (s.deletedAt) continue;
-    const it: DayItem = { kind: 'series', id: s.id, title: s.title, posterId: s.posterId };
+    const it: DayItem = { kind: 'series', id: s.id, title: s.title, posterId: s.posterId, place: s.place };
     add(s.startedOn, it);
     add(s.finishedOn, it);
   }

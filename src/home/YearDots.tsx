@@ -10,13 +10,21 @@ import { useBlobUrl } from '../db/blobs';
 const longDay = (day: string) => parseLocal(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const hrefOf = (it: DayItem) => (it.kind === 'movie' ? `/movies/${it.id}` : it.kind === 'series' ? `/series/${it.id}` : `/diary/${it.id}`);
 
+const KIND = { movie: 'Movie', series: 'Series', diary: 'Diary' } as const;
+
 function DayLink({ item }: { item: DayItem }) {
   const url = useBlobUrl(item.posterId);
+  const sub = [KIND[item.kind], item.place?.trim()].filter(Boolean).join(' · ');
   return (
-    <Link to={hrefOf(item)} className={`dots-item ${item.kind}`}>
-      {url && <img src={url} alt="" />}
-      <span>{item.title}</span>
-    </Link>
+    <li>
+      <Link to={hrefOf(item)} className={`day-row ${item.kind}`}>
+        {url ? <img className="day-thumb" src={url} alt="" /> : <span className="day-thumb" aria-hidden="true" />}
+        <span className="day-text">
+          <span className="day-title">{item.title}</span>
+          <span className="day-sub">{sub}</span>
+        </span>
+      </Link>
+    </li>
   );
 }
 
@@ -61,16 +69,16 @@ export default function YearDots({ year, today }: { year: number; today: string 
           </div>
         ))}
       </div>
-      <p role="status" className="dots-detail">
+      <div role="status" className="dots-detail">
         {open && chosen && (
           <>
-            <span className="dots-date">{formatDate(open)}</span>
-            {chosen.items.map((it) => (
-              <DayLink key={`${it.kind}-${it.id}`} item={it} />
-            ))}
+            <p className="dots-date">{formatDate(open)}</p>
+            <ul className="day-list">
+              {chosen.items.map((it) => <DayLink key={`${it.kind}-${it.id}`} item={it} />)}
+            </ul>
           </>
         )}
-      </p>
+      </div>
     </section>
   );
 }

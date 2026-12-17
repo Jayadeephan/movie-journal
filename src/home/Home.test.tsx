@@ -131,7 +131,8 @@ test('lights the days with a story', async () => {
   await userEvent.click(within(dots).getByRole('button', { name: '4 March: Salt Road, Diary entry' }));
   const line = within(dots).getByRole('status');
   expect(line).toHaveTextContent('04-03-2026');
-  expect(within(line).getByRole('link', { name: 'Salt Road' })).toHaveAttribute('href', `/movies/${m.id}`);
+  expect(within(line).getByRole('link', { name: /Salt Road/ })).toHaveAttribute('href', `/movies/${m.id}`);
+  expect(line).toHaveTextContent('Movie · PVR');
 });
 
 test('hides the dots with no stories', async () => {
@@ -146,6 +147,6 @@ test('a tapped day shows the poster', async () => {
   ui();
   const dots = await screen.findByRole('region', { name: '2026 in dots' });
   await userEvent.click(within(dots).getByRole('button', { name: '4 March: Salt Road' }));
-  const link = within(within(dots).getByRole('status')).getByRole('link', { name: 'Salt Road' });
+  const link = within(within(dots).getByRole('status')).getByRole('link', { name: /Salt Road/ });
   await waitFor(() => expect(link.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/^blob:/)));
 });

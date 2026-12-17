@@ -38,7 +38,7 @@ test('yearDays merges kinds on one day and skips other years and deleted rows', 
   const days = yearDays(2026, [m, movie({ watchedOn: '2026-06-01', deletedAt: ts }), movie({ watchedOn: '2025-03-04' })], [s, same], [d]);
   expect(days.get('2026-03-04')).toEqual({
     kind: 'movie',
-    items: [{ kind: 'movie', id: m.id, title: 'Salt Road' }, { kind: 'diary', id: 'd1', title: 'Diary entry' }],
+    items: [{ kind: 'movie', id: m.id, title: 'Salt Road', place: 'PVR' }, { kind: 'diary', id: 'd1', title: 'Diary entry' }],
   });
   expect(days.get('2026-02-01')?.kind).toBe('series');
   expect(days.get('2026-02-20')?.kind).toBe('series');
