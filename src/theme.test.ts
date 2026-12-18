@@ -22,3 +22,10 @@ test('the area past the page (under the tab bar on iPhone Safari) is painted in 
   // The page keeps its own background, at least a screen tall, so long pages are unchanged.
   expect(s).toMatch(/body\s*\{[^}]*min-height:\s*100%/);
 });
+
+test('on phones the tab bar is a solid colour, and the page base colour matches it', async () => {
+  const s = await css();
+  // iPhone Safari tints the strip under a bottom bar only from a solid bar, else from the page colour.
+  expect(s).toMatch(/@media \(max-width: 767px\) \{\s*\.tabs, \.tabs::after \{[^}]*background: var\(--bar\)/);
+  expect(s).toMatch(/body\s*\{[^}]*background-color:\s*var\(--bar\)/);
+});

@@ -27,7 +27,9 @@ html { height: 100%; background: var(--bar); }
 #root { min-height: 100%; }
 body {
   margin: 0; min-height: 100%;
-  background: radial-gradient(120% 60% at 50% -10%, var(--glow), var(--bg) 70%) fixed var(--bg);
+  background: radial-gradient(120% 60% at 50% -10%, var(--glow), var(--bg) 70%) fixed;
+  /* Hidden under the gradient, but it is the colour iPhone Safari uses for the strip below the page. */
+  background-color: var(--bar);
   color: var(--ink);
   font: 16px/1.5 var(--body);
   overflow-x: clip;
@@ -893,3 +895,9 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .select-btn { position: relative; }
 .select-btn select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .select-btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Phones: a solid tab bar. iPhone Safari carries a solid bottom bar's colour into the strip below it;
+   a see-through one is ignored and the strip shows the page colour, so the bar looks lifted. */
+@media (max-width: 767px) {
+  .tabs, .tabs::after { background: var(--bar); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
