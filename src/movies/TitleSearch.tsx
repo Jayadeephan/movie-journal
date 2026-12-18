@@ -9,10 +9,11 @@ interface Props {
   onPick(r: TmdbResult): void;
   search?: Search;
   listLabel?: string;
+  placeholder?: string;
 }
 
 /** Title input with search-as-you-type. Search failures are silent: she can always save the plain title. */
-export default function TitleSearch({ value, onType, onPick, search = searchMovies, listLabel = 'Matching movies' }: Props) {
+export default function TitleSearch({ value, onType, onPick, search = searchMovies, listLabel = 'Matching movies', placeholder }: Props) {
   const [results, setResults] = useState<TmdbResult[]>([]);
   const [open, setOpen] = useState(false);
   const typed = useRef(false);
@@ -39,8 +40,9 @@ export default function TitleSearch({ value, onType, onPick, search = searchMovi
       <label htmlFor="mf-title" className="label">Title</label>
       <input
         id="mf-title"
-        className="input"
+        className="input search-input"
         value={value}
+        placeholder={placeholder}
         autoComplete="off"
         onChange={(e) => {
           typed.current = true;

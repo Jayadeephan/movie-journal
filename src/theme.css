@@ -691,3 +691,73 @@ span.day-thumb { display: block; }
 .sync-status.synced::before { content: '✓ '; color: var(--teal); }
 .sync-status.error { color: var(--danger); }
 .sync-leave p { margin: 0 0 8px; font-weight: 700; }
+
+/* Add / edit forms: live ticket, quick dates, venue cards, sticky save */
+.fancy-form { gap: 20px; }
+.fancy-form .label { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.form-ticket {
+  display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: stretch;
+  padding: 12px; border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--coral) 22%, var(--surface)), var(--surface));
+  border: 1px solid var(--line); box-shadow: 0 14px 30px -18px var(--shadow);
+}
+.form-ticket.streaming { background: linear-gradient(135deg, color-mix(in srgb, var(--teal) 22%, var(--surface)), var(--surface)); }
+.form-ticket-poster { aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 16px rgba(0,0,0,.28); }
+.form-ticket-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.form-ticket-poster .title-card { padding: 8px 6px 10px; font-size: 16px; }
+.form-ticket-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.form-ticket-kicker { margin: 0; font: 800 12px/1 var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.form-ticket-title { margin: 0; font: 800 26px/1.02 var(--display); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.form-ticket-title.empty { color: var(--muted); opacity: .7; }
+.form-ticket-extra { margin: 0; font-weight: 700; color: var(--muted); }
+.form-ticket-stub {
+  margin-top: auto; padding-top: 8px; border-top: 2px dashed var(--line);
+  display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700;
+}
+.form-ticket-place { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+
+.search-input { min-height: 54px; font-size: 17px; padding-left: 44px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23998' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='m14 14 4 4'/%3E%3C/svg%3E") no-repeat 14px center; }
+.fancy-form .input { border-radius: 14px; }
+.fancy-form .results { border-radius: 14px; box-shadow: 0 14px 30px -16px var(--shadow); }
+
+.date-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 8px; }
+.quick-day, .date-pick {
+  min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--surface); font-weight: 700; cursor: pointer;
+}
+.quick-day[aria-pressed='true'], .date-pick.on { background: var(--accent); border-color: transparent; color: var(--bg); }
+.date-pick { position: relative; display: flex; align-items: center; justify-content: center; padding: 0 10px; min-width: 0; overflow: hidden; white-space: nowrap; }
+/* iPhone draws date boxes wider than their column unless told otherwise. */
+input[type='date'] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; display: block; text-align: left; }
+input[type='date']::-webkit-date-and-time-value { text-align: left; }
+/* The real picker sits invisibly over the label, so a tap opens the phone's own date wheel. */
+.date-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+.date-input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.date-pick:focus-within { outline: 3px solid var(--coral); outline-offset: 2px; }
+
+.venue-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.venue-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 92px; border-radius: 18px; border: 2px solid var(--line); background: var(--surface);
+  font-weight: 800; font-size: 16px; cursor: pointer;
+  transition: transform .15s var(--ease), background-color .2s, border-color .2s;
+}
+.venue-card:active { transform: scale(.97); }
+.venue-icon { font-size: 30px; line-height: 1; transition: transform .25s var(--ease); }
+.venue-card[aria-pressed='true'] .venue-icon { transform: scale(1.12) rotate(-6deg); }
+.venue-card.theatre[aria-pressed='true'] { background: var(--coral); border-color: var(--coral); color: #1d0a0d; }
+.venue-card.streaming[aria-pressed='true'] { background: var(--teal); border-color: var(--teal); color: #0d2420; }
+
+.chip-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; -webkit-overflow-scrolling: touch; }
+.chip-scroll::-webkit-scrollbar { display: none; }
+.chip-scroll .chip { flex: none; min-height: 40px; }
+
+.save-bar {
+  position: sticky; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 5;
+  margin: 4px -16px 0; padding: 12px 16px;
+  background: linear-gradient(to top, var(--bg) 60%, transparent);
+}
+.save-bar .btn { width: 100%; min-height: 54px; font-size: 17px; box-shadow: 0 10px 24px -10px var(--shadow); }
+@media (min-width: 768px) { .save-bar { bottom: 0; margin: 4px 0 0; padding: 12px 0 20px; } }
+.status-seg { border-radius: 16px; } .status-seg button { min-height: 48px; border-radius: 12px; }

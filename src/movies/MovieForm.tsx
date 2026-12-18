@@ -6,6 +6,8 @@ import { downloadPoster, type TmdbResult } from '../lib/tmdb';
 import { recentPlaces, streamingChoices } from '../lib/places';
 import { todayLocal } from '../lib/dates';
 import TitleSearch from './TitleSearch';
+import FormTicket from './FormTicket';
+import DateChips from './DateChips';
 
 interface Props {
   initial?: Movie;
@@ -75,9 +77,19 @@ export default function MovieForm({ initial, onSaved }: Props) {
   }
 
   return (
-    <form className="form" onSubmit={save}>
+    <form className="form fancy-form" onSubmit={save}>
+      <FormTicket
+        title={title}
+        venue={venue}
+        date={watchedOn}
+        place={place}
+        posterPath={picked?.posterPath}
+        posterId={picked ? undefined : initial?.posterId}
+        placeholder="Which movie?"
+      />
       <TitleSearch
         value={title}
+        placeholder="Search for a movie"
         onType={(v) => {
           setTitle(v);
           setPicked(null);
@@ -87,15 +99,16 @@ export default function MovieForm({ initial, onSaved }: Props) {
           setPicked(r);
         }}
       />
-      <div className="field">
-        <label htmlFor="mf-date" className="label">Date</label>
-        <input id="mf-date" className="input" type="date" value={watchedOn} max="9999-12-31" onChange={(e) => setWatchedOn(e.target.value)} />
-      </div>
+      <DateChips id="mf-date" label="Date" value={watchedOn} onChange={setWatchedOn} />
       <div className="field">
         <span className="label" id="mf-where">Where</span>
-        <div className="seg" role="group" aria-labelledby="mf-where">
-          <button type="button" className="theatre" aria-pressed={venue === 'theatre'} onClick={() => setVenue('theatre')}>Theatre</button>
-          <button type="button" className="streaming" aria-pressed={venue === 'streaming'} onClick={() => setVenue('streaming')}>Streaming</button>
+        <div className="venue-cards" role="group" aria-labelledby="mf-where">
+          <button type="button" className="venue-card theatre" aria-pressed={venue === 'theatre'} onClick={() => setVenue('theatre')}>
+            <span className="venue-icon" aria-hidden="true">🎟️</span>Theatre
+          </button>
+          <button type="button" className="venue-card streaming" aria-pressed={venue === 'streaming'} onClick={() => setVenue('streaming')}>
+            <span className="venue-icon" aria-hidden="true">📺</span>Streaming
+          </button>
         </div>
       </div>
       <div className="field">
@@ -109,7 +122,7 @@ export default function MovieForm({ initial, onSaved }: Props) {
           onChange={(e) => setPlace(e.target.value)}
         />
         {chips.length > 0 && (
-          <div className={`chips ${venue}`}>
+          <div className={`chips chip-scroll ${venue}`}>
             {chips.map((c) => (
               <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>
             ))}
@@ -130,10 +143,12 @@ export default function MovieForm({ initial, onSaved }: Props) {
       </div>
       <div className="field">
         <label htmlFor="mf-note" className="label">Note (optional)</label>
-        <textarea id="mf-note" className="input" value={note} rows={3} onChange={(e) => setNote(e.target.value)} />
+        <textarea id="mf-note" className="input" value={note} rows={3} placeholder="How was it?" onChange={(e) => setNote(e.target.value)} />
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn" type="submit" disabled={!canSave}>Save</button>
+      <div className="save-bar">
+        <button className="btn" type="submit" disabled={!canSave}>Save</button>
+      </div>
     </form>
   );
 }

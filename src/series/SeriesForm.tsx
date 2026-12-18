@@ -6,6 +6,8 @@ import { downloadPoster, searchSeries, type TmdbResult } from '../lib/tmdb';
 import { recentSeriesPlaces, serviceChoices } from '../lib/places';
 import { todayLocal } from '../lib/dates';
 import TitleSearch from '../movies/TitleSearch';
+import FormTicket from '../movies/FormTicket';
+import DateChips from '../movies/DateChips';
 
 interface Props {
   initial?: Series;
@@ -86,12 +88,24 @@ export default function SeriesForm({ initial, onSaved }: Props) {
     onSaved(s);
   }
 
+  const seasonNo = parseSeason(season);
   return (
-    <form className="form" onSubmit={save}>
+    <form className="form fancy-form" onSubmit={save}>
+      <FormTicket
+        title={title}
+        venue="streaming"
+        date={startedOn}
+        place={place}
+        extra={seasonNo ? `Season ${seasonNo}` : undefined}
+        posterPath={picked?.posterPath}
+        posterId={picked ? undefined : initial?.posterId}
+        placeholder="Which show?"
+      />
       <TitleSearch
         value={title}
         search={searchSeries}
         listLabel="Matching shows"
+        placeholder="Search for a show"
         onType={(v) => {
           setTitle(v);
           setPicked(null);
@@ -108,7 +122,7 @@ export default function SeriesForm({ initial, onSaved }: Props) {
       <div className="field">
         <label htmlFor="sf-place" className="label">Service</label>
         <input id="sf-place" ref={placeInput} className="input" value={place} placeholder="e.g. Netflix" onChange={(e) => setPlace(e.target.value)} />
-        <div className="chips streaming">
+        <div className="chips chip-scroll streaming">
           {chips.map((c) => (
             <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>
           ))}
@@ -124,30 +138,26 @@ export default function SeriesForm({ initial, onSaved }: Props) {
           </button>
         </div>
       </div>
-      <div className="field">
-        <label htmlFor="sf-start" className="label">Started</label>
-        <input id="sf-start" className="input" type="date" value={startedOn} max="9999-12-31" onChange={(e) => setStartedOn(e.target.value)} />
-      </div>
+      <DateChips id="sf-start" label="Started" value={startedOn} onChange={setStartedOn} />
       <div className="field">
         <span className="label" id="sf-status">Status</span>
-        <div className="seg seg-3" role="group" aria-labelledby="sf-status">
+        <div className="seg seg-3 status-seg" role="group" aria-labelledby="sf-status">
           {STATUSES.map((s) => (
             <button type="button" key={s.value} className={s.value} aria-pressed={status === s.value} onClick={() => setStatus(s.value)}>{s.label}</button>
           ))}
         </div>
       </div>
       {ended && (
-        <div className="field">
-          <label htmlFor="sf-end" className="label">{status === 'dropped' ? 'Stopped on' : 'Finished on'}</label>
-          <input id="sf-end" className="input" type="date" value={finishedOn} max="9999-12-31" onChange={(e) => setFinishedOn(e.target.value)} />
-        </div>
+        <DateChips id="sf-end" label={status === 'dropped' ? 'Stopped on' : 'Finished on'} value={finishedOn} onChange={setFinishedOn} />
       )}
       <div className="field">
         <label htmlFor="sf-note" className="label">Note (optional)</label>
-        <textarea id="sf-note" className="input" value={note} rows={3} onChange={(e) => setNote(e.target.value)} />
+        <textarea id="sf-note" className="input" value={note} rows={3} placeholder="How is it so far?" onChange={(e) => setNote(e.target.value)} />
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn" type="submit" disabled={!canSave}>Save</button>
+      <div className="save-bar">
+        <button className="btn" type="submit" disabled={!canSave}>Save</button>
+      </div>
     </form>
   );
 }

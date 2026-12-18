@@ -171,3 +171,22 @@ test('choosing Streaming offers the usual services, and tapping one fills Place'
   expect(screen.getByLabelText('Place')).toHaveValue('');
   expect(screen.getByLabelText('Place')).toHaveFocus();
 });
+
+test('Today and Yesterday set the date in one tap, and the ticket preview follows along', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-16T10:00:00Z'));
+  const u = userEvent.setup();
+  ui();
+  expect(screen.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-pressed', 'true');
+  await u.click(screen.getByRole('button', { name: 'Yesterday' }));
+  expect(screen.getByLabelText('Date')).toHaveValue('2026-12-15');
+  expect(screen.getByRole('button', { name: 'Yesterday' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-pressed', 'false');
+  await u.type(screen.getByLabelText('Title'), 'Paper Moons');
+  await u.type(screen.getByLabelText('Place'), 'PVR');
+  const preview = document.querySelector('.form-ticket')!;
+  expect(preview).toHaveTextContent('Paper Moons');
+  expect(preview).toHaveTextContent('15 Dec 2026');
+  expect(preview).toHaveTextContent('PVR');
+  vi.useRealTimers();
+});

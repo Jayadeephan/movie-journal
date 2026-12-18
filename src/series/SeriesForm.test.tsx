@@ -97,3 +97,19 @@ test('edit mode pre-fills and moving back to watching clears the finish date', a
   expect(saved?.status).toBe('watching');
   expect(saved?.finishedOn).toBeUndefined();
 });
+
+test('the ticket preview shows the show and season, and Yesterday sets the start date', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-16T10:00:00Z'));
+  const u = userEvent.setup();
+  ui();
+  await u.type(screen.getByLabelText('Title'), 'Paper Moons');
+  await u.type(screen.getByLabelText('Season'), '3');
+  await u.click(screen.getByRole('button', { name: 'Yesterday' }));
+  expect(screen.getByLabelText('Started')).toHaveValue('2026-12-15');
+  const preview = document.querySelector('.form-ticket')!;
+  expect(preview).toHaveTextContent('Paper Moons');
+  expect(preview).toHaveTextContent('Season 3');
+  expect(preview).toHaveTextContent('15 Dec 2026');
+  vi.useRealTimers();
+});
