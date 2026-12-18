@@ -107,3 +107,12 @@ test('the stylesheet still has the full-screen Wrapped layout and its tap zones'
     expect(css, `missing ${rule}`).toContain(rule);
   }
 });
+
+test('a film without a poster shows its title once on the start-to-now card', async () => {
+  await threeFilms();
+  ui();
+  await screen.findByRole('group', { name: /Card 1 of/ });
+  for (let n = 0; n < 4; n++) await next();
+  expect(card()).toHaveTextContent('Your year, start to now');
+  expect(screen.getAllByText('Early Bird')).toHaveLength(1);
+});

@@ -18,7 +18,7 @@ function Poster({ movie, label }: { movie: Movie; label: string }) {
     <figure className="wrapped-poster">
       <span className="kicker">{label}</span>
       <div className="wrapped-poster-art">{url ? <img src={url} alt="" /> : <TitleCard title={movie.title} venue={movie.venue} />}</div>
-      <figcaption>{movie.title}</figcaption>
+      {url && <figcaption>{movie.title}</figcaption>}
     </figure>
   );
 }
