@@ -52,3 +52,12 @@ test('offers to find posters for seasons that have none', async () => {
   ui();
   expect(await screen.findByRole('link', { name: 'Find posters for 1' })).toHaveAttribute('href', '/posters');
 });
+
+test('Finished is a round tick sitting on the poster, not a separate word button', async () => {
+  await addSeries({ title: 'Panchayat', season: 3, place: 'Prime Video', startedOn: '2026-12-01', status: 'watching' });
+  ui();
+  const tick = await screen.findByRole('button', { name: 'Finished Panchayat' });
+  expect(tick).toHaveClass('finish-tick');
+  expect(tick).toHaveTextContent('✓');
+  expect(tick).not.toHaveTextContent('Finished');
+});

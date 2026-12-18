@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { finishSeries, useSeries } from '../db/series';
 import { finishedByMonth, seriesRecapLine, watchingNow } from '../lib/series';
@@ -6,6 +7,25 @@ import { EmptyTv } from '../components/Illustrations';
 import SeriesCard from './SeriesCard';
 import { posterQueue } from '../lib/posters';
 import Fab from '../components/Fab';
+
+/** Round tick on the poster's corner: it fills in, then the show moves to the finished wall. */
+function FinishTick({ title, onDone }: { title: string; onDone(): void }) {
+  const [ticked, setTicked] = useState(false);
+  return (
+    <button
+      type="button"
+      className={`finish-tick${ticked ? ' ticked' : ''}`}
+      aria-label={`Finished ${title}`}
+      disabled={ticked}
+      onClick={() => {
+        setTicked(true);
+        setTimeout(onDone, 450);
+      }}
+    >
+      <span aria-hidden="true">✓</span>
+    </button>
+  );
+}
 
 export default function SeriesWall() {
   const all = useSeries();
@@ -37,9 +57,7 @@ export default function SeriesWall() {
             {watching.map((s) => (
               <li key={s.id}>
                 <SeriesCard series={s} />
-                <button type="button" className="btn ghost small" aria-label={`Finished ${s.title}`} onClick={() => void finishSeries(s.id, todayLocal())}>
-                  Finished
-                </button>
+                <FinishTick title={s.title} onDone={() => void finishSeries(s.id, todayLocal())} />
               </li>
             ))}
           </ul>

@@ -8,7 +8,8 @@ export function boardWords(items: BoardItem[]): string[] {
     .filter((i) => !i.deletedAt && i.kind === 'words')
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .map((i) => (i.text ?? '').replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
+    // Only pieces with a letter in them: a lone number like a lucky 888 reads oddly on its own.
+    .filter((t) => /\p{L}/u.test(t));
 }
 
 /** FNV-1a, 32-bit: a small stable hash so a seed always lands on the same words. */

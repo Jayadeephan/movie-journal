@@ -21,6 +21,11 @@ test('boardWords keeps live words, tidied, in id order', () => {
   expect(boardWords(items)).toEqual(['be kind', 'dream big']);
 });
 
+test('boardWords skips pieces with no letters, like a lone number', () => {
+  const items = [item({ id: 'a', text: '888' }), item({ id: 'b', text: '2026!' }), item({ id: 'c', text: 'read 12 books' }), item({ id: 'd', text: 'நன்றி' })];
+  expect(boardWords(items)).toEqual(['read 12 books', 'நன்றி']);
+});
+
 test('pickWords is stable for a day and varies across days', () => {
   expect(pickWords([], '2026-12-17')).toBeNull();
   const words = ['one', 'two', 'three', 'four', 'five'];

@@ -60,7 +60,7 @@ input, textarea, select { font-size: 16px; }
   color: var(--muted); background: none; border: 0; cursor: pointer;
 }
 .content { padding: 0 16px 120px; width: 100%; max-width: 1100px; margin: 0 auto; }
-.screen { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; animation: rise .4s var(--ease) both; }
+.screen { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; animation: rise .4s var(--ease) backwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 .sub { color: var(--muted); margin: 0; }
 
@@ -813,8 +813,8 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 /* Page transitions: deeper pages slide in from the right, going back slides in from the left,
    switching tabs keeps the gentle rise. Reduced motion turns all of this off (rule near the top). */
 .content { overflow-x: clip; }
-.content[data-nav='forward'] .screen { animation: slide-from-right .36s var(--ease) both; }
-.content[data-nav='back'] .screen { animation: slide-from-left .36s var(--ease) both; }
+.content[data-nav='forward'] .screen { animation: slide-from-right .36s var(--ease) backwards; }
+.content[data-nav='back'] .screen { animation: slide-from-left .36s var(--ease) backwards; }
 @keyframes slide-from-right { from { opacity: 0; transform: translateX(44px); } }
 @keyframes slide-from-left { from { opacity: 0; transform: translateX(-44px); } }
 
@@ -854,3 +854,34 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .wrapped-tap.next { right: 0; width: 66.67%; }
 .wrapped-tap:focus-visible { outline: 2px solid rgba(255,247,238,.5); outline-offset: -6px; }
 @media (prefers-reduced-motion: reduce) { .wrapped-card { animation: none; } }
+
+/* Watching shelf: a round tick on the poster marks a show finished */
+.shelf-row > li { position: relative; }
+.finish-tick {
+  position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  border: 2px solid rgba(255,255,255,.85); background: rgba(20,8,10,.45); color: #fff;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-size: 20px; font-weight: 800; line-height: 1;
+  transition: transform .2s var(--ease), background-color .2s, border-color .2s;
+}
+.finish-tick span { opacity: .55; transition: opacity .2s, transform .3s var(--ease); }
+.finish-tick:active { transform: scale(.92); }
+.finish-tick.ticked { background: var(--teal); border-color: var(--teal); color: #0d2420; transform: scale(1.12); }
+.finish-tick.ticked span { opacity: 1; transform: scale(1.15); }
+
+/* One button family. Every button is a pill: coral for the main action, a soft filled
+   pill for the rest, red text for delete. Everything tappable gives the same little
+   press, and a row of buttons on a phone shares the width evenly. */
+.btn.ghost, .btn.danger { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.btn.ghost:hover, .btn.danger:hover { background: var(--surface); }
+.toast button { border-radius: 999px; }
+.chip, .quick-day, .icon-btn, .find-pill, .style-chip, .linked-chip, .quick-btn, .toast button, .date-pick, .wrapped-banner {
+  transition: transform .15s var(--ease), background-color .2s, border-color .2s;
+}
+.chip:active, .quick-day:active, .icon-btn:active:not(:disabled), .find-pill:active, .style-chip:active,
+.linked-chip:active, .quick-btn:active, .toast button:active, .date-pick:active { transform: scale(.95); }
+@media (max-width: 599px) {
+  .actions > .btn, .actions > label.btn { flex: 1 1 auto; }
+  .actions > .btn.danger:only-child { flex: 0 0 auto; }
+}
