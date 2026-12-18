@@ -57,7 +57,7 @@ function Shell() {
     <div className="app">
       <ScrollToTop />
       <header className="top">
-        <span className="brand">Her movie journal</span>
+        <span className="brand">Janani's journal</span>
         <SyncPill />
         <Link to="/settings" className="icon-btn" aria-label="Settings">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
