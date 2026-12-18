@@ -34,6 +34,16 @@ test('tapping a spot sets that many stars; tapping the same spot again clears it
   expect(s).toHaveAttribute('aria-valuetext', 'No rating');
 });
 
+test('quick key presses build on each other even when the saved value lags behind', async () => {
+  const seen: (number | undefined)[] = [];
+  render(<RatingInput value={undefined} onChange={(n) => seen.push(n)} />);
+  const s = screen.getByRole('slider', { name: 'Rating' });
+  s.focus();
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+  expect(seen).toEqual([0.5, 1, 1.5]);
+  expect(s).toHaveAttribute('aria-valuenow', '1.5');
+});
+
 test('the heart toggles', async () => {
   function H() {
     const [on, setOn] = useState(false);

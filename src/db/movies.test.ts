@@ -39,3 +39,10 @@ test('same title twice is allowed (rewatch)', async () => {
   await addMovie({ ...input, watchedOn: '2026-12-20' });
   expect(await listMovies()).toHaveLength(2);
 });
+
+test('two quick updates both stick (no lost change)', async () => {
+  const { addMovie: add, updateMovie: up, getMovie: get } = await import('./movies');
+  const m = await add({ title: 'Race', watchedOn: '2026-12-01', venue: 'theatre', place: 'PVR' });
+  await Promise.all([up(m.id, { rating: 4 }), up(m.id, { fav: true })]);
+  expect(await get(m.id)).toMatchObject({ rating: 4, fav: true });
+});

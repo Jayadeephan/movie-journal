@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { buzz } from '../lib/haptics';
 
 /** "No rating", "4 stars", "3½ stars". */
@@ -40,7 +40,10 @@ export function Stars({ value }: { value: number }) {
 
 /** Tap or drag across the stars (half steps); tap the same spot again to clear. Arrow keys work too. */
 export function RatingInput({ value, onChange, label = 'Rating' }: { value?: number; onChange(v: number | undefined): void; label?: string }) {
-  const v = value ?? 0;
+  // Shown at once, before a saved value comes back, so quick taps and key presses build on each other.
+  const [shown, setShown] = useState(value ?? 0);
+  useEffect(() => setShown(value ?? 0), [value]);
+  const v = shown;
   const drag = useRef<{ clear: boolean } | null>(null);
 
   const at = (e: PointerEvent<HTMLDivElement>) => {
@@ -49,11 +52,10 @@ export function RatingInput({ value, onChange, label = 'Rating' }: { value?: num
     return Math.max(0.5, Math.ceil(ratio * 10) / 2);
   };
   const set = (n: number) => {
-    const next = n ? n : undefined;
-    if (next !== value) {
-      onChange(next);
-      buzz(8);
-    }
+    if (n === v) return;
+    setShown(n);
+    onChange(n ? n : undefined);
+    buzz(8);
   };
 
   return (

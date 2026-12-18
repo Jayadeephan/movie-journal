@@ -15,12 +15,15 @@ export async function addEntry(input: EntryInput): Promise<DiaryEntry> {
   return e;
 }
 
-export async function updateEntry(id: string, patch: Partial<EntryInput>): Promise<DiaryEntry> {
-  const old = await db.diary.get(id);
-  if (!old) throw new Error('Entry not found');
-  const e: DiaryEntry = { ...old, ...patch, updatedAt: now() };
-  await db.diary.put(e);
-  return e;
+// Read and write in one transaction, so quick changes never overwrite each other.
+export function updateEntry(id: string, patch: Partial<EntryInput>): Promise<DiaryEntry> {
+  return db.transaction('rw', db.diary, async () => {
+    const old = await db.diary.get(id);
+    if (!old) throw new Error('Entry not found');
+    const e: DiaryEntry = { ...old, ...patch, updatedAt: now() };
+    await db.diary.put(e);
+    return e;
+  });
 }
 
 export async function softDeleteEntry(id: string): Promise<void> {

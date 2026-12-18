@@ -12,12 +12,15 @@ export async function addMovie(input: MovieInput): Promise<Movie> {
   return m;
 }
 
-export async function updateMovie(id: string, patch: Partial<MovieInput>): Promise<Movie> {
-  const old = await db.movies.get(id);
-  if (!old) throw new Error('Movie not found');
-  const m: Movie = { ...old, ...patch, updatedAt: now() };
-  await db.movies.put(m);
-  return m;
+// Read and write in one transaction: two quick changes (stars, then heart) must not overwrite each other.
+export function updateMovie(id: string, patch: Partial<MovieInput>): Promise<Movie> {
+  return db.transaction('rw', db.movies, async () => {
+    const old = await db.movies.get(id);
+    if (!old) throw new Error('Movie not found');
+    const m: Movie = { ...old, ...patch, updatedAt: now() };
+    await db.movies.put(m);
+    return m;
+  });
 }
 
 export async function softDeleteMovie(id: string): Promise<void> {

@@ -13,13 +13,16 @@ export async function addSeries(input: SeriesInput): Promise<Series> {
 }
 
 /** A season back to "watching" loses its finish date, so it returns to the shelf. */
-export async function updateSeries(id: string, patch: Partial<SeriesInput>): Promise<Series> {
-  const old = await db.series.get(id);
-  if (!old) throw new Error('Series not found');
-  const s: Series = { ...old, ...patch, updatedAt: now() };
-  if (s.status === 'watching') delete s.finishedOn;
-  await db.series.put(s);
-  return s;
+// Read and write in one transaction: two quick changes (stars, then heart) must not overwrite each other.
+export function updateSeries(id: string, patch: Partial<SeriesInput>): Promise<Series> {
+  return db.transaction('rw', db.series, async () => {
+    const old = await db.series.get(id);
+    if (!old) throw new Error('Series not found');
+    const s: Series = { ...old, ...patch, updatedAt: now() };
+    if (s.status === 'watching') delete s.finishedOn;
+    await db.series.put(s);
+    return s;
+  });
 }
 
 const notBefore = (day: string, start: string) => (day < start ? start : day);

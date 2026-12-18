@@ -75,3 +75,11 @@ test('the page count covers any piece already on a later page', async () => {
   const b = await startBoard(2026);
   expect(pageCount(b, [{ ...words(b.id, 0, 3), id: 'x', createdAt: '', updatedAt: '' }])).toBe(4);
 });
+
+test('two quick item updates both stick (no lost change)', async () => {
+  const { updateItem } = await import('./boards');
+  const b = await startBoard(2026);
+  const it = await addItem(words(b.id, 1));
+  await Promise.all([updateItem(it.id, { x: 0.3 }), updateItem(it.id, { rotate: 12 })]);
+  expect(await db.boardItems.get(it.id)).toMatchObject({ x: 0.3, rotate: 12 });
+});

@@ -46,3 +46,10 @@ test('soft delete hides, restore brings back', async () => {
   await restoreSeries(s.id);
   expect(await listSeries()).toHaveLength(1);
 });
+
+test('two quick updates both stick (no lost change)', async () => {
+  const { addSeries: add, updateSeries: up, getSeries: get } = await import('./series');
+  const s = await add({ title: 'Race', place: 'Netflix', startedOn: '2026-12-01', status: 'watching' });
+  await Promise.all([up(s.id, { rating: 5 }), up(s.id, { fav: true })]);
+  expect(await get(s.id)).toMatchObject({ rating: 5, fav: true });
+});

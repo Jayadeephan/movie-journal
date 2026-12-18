@@ -74,12 +74,15 @@ export async function addItem(input: BoardItemInput): Promise<BoardItem> {
   return item;
 }
 
-export async function updateItem(id: string, patch: Partial<BoardItemInput>): Promise<BoardItem> {
-  const old = await db.boardItems.get(id);
-  if (!old) throw new Error('Board item not found');
-  const item: BoardItem = { ...old, ...patch, updatedAt: now() };
-  await db.boardItems.put(item);
-  return item;
+// Read and write in one transaction, so quick changes (move, then rotate) never overwrite each other.
+export function updateItem(id: string, patch: Partial<BoardItemInput>): Promise<BoardItem> {
+  return db.transaction('rw', db.boardItems, async () => {
+    const old = await db.boardItems.get(id);
+    if (!old) throw new Error('Board item not found');
+    const item: BoardItem = { ...old, ...patch, updatedAt: now() };
+    await db.boardItems.put(item);
+    return item;
+  });
 }
 
 export async function softDeleteItem(id: string): Promise<void> {

@@ -34,3 +34,10 @@ test('entriesForSeries returns only non-deleted entries linked to that series', 
   await softDeleteEntry(c.id);
   expect((await entriesForSeries('s1')).map((e) => e.id)).toEqual([a.id]);
 });
+
+test('two quick entry updates both stick (no lost change)', async () => {
+  const { addEntry: add, updateEntry: up, getEntry: get } = await import('./diary');
+  const e = await add({ date: '2026-12-01', body: 'x', photoIds: [] });
+  await Promise.all([up(e.id, { mood: 'good' }), up(e.id, { title: 'T' })]);
+  expect(await get(e.id)).toMatchObject({ mood: 'good', title: 'T' });
+});
