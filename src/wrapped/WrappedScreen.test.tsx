@@ -116,3 +116,20 @@ test('a film without a poster shows its title once on the start-to-now card', as
   expect(card()).toHaveTextContent('Your year, start to now');
   expect(screen.getAllByText('Early Bird')).toHaveLength(1);
 });
+
+test('hours, favourites and comfort film cards appear when there is something to show', async () => {
+  await addMovie({ title: 'Comfy', watchedOn: '2026-02-01', venue: 'streaming', place: 'Netflix', runtime: 120, tmdbId: 3 });
+  await addMovie({ title: 'Comfy', watchedOn: '2026-04-01', venue: 'streaming', place: 'Netflix', runtime: 120, tmdbId: 3 });
+  await addMovie({ title: 'Loved', watchedOn: '2026-05-01', venue: 'theatre', place: 'PVR', runtime: 120, fav: true, rating: 5 });
+  ui();
+  await screen.findByRole('group', { name: /Card 1 of/ });
+  const seen: string[] = [];
+  for (let n = 0; n < 12 && !screen.queryByText('Home page'); n++) {
+    seen.push(card().textContent ?? '');
+    await next();
+  }
+  const all = seen.join(' | ');
+  expect(all).toMatch(/You spent\s*6\s*hours/);
+  expect(all).toMatch(/Your favourites.*Loved/);
+  expect(all).toMatch(/Your comfort film\s*Comfy\s*Watched 2 times this year/);
+});

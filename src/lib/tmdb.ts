@@ -70,3 +70,12 @@ export async function downloadPoster(posterPath: string): Promise<Blob> {
   if (!res.ok) throw new Error(`Poster download failed (${res.status})`);
   return res.blob();
 }
+
+/** A film's length in minutes, or undefined when TMDB doesn't know it. Sends only the film's TMDB id. */
+export async function movieRuntime(tmdbId: number, signal?: AbortSignal): Promise<number | undefined> {
+  if (!hasTmdb()) return undefined;
+  const res = await fetch(`${API}/movie/${tmdbId}`, { headers: { Authorization: `Bearer ${token()}`, accept: 'application/json' }, signal });
+  if (!res.ok) throw new Error(`Movie details failed (${res.status})`);
+  const r = ((await res.json()) as { runtime?: number | null }).runtime;
+  return typeof r === 'number' && Number.isInteger(r) && r > 0 ? r : undefined;
+}

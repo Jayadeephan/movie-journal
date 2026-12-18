@@ -95,6 +95,34 @@ export interface WrappedFacts {
   shows: number;
   first: Movie | null;
   latest: Movie | null;
+  /** Sum of known film lengths. */
+  minutes: number;
+  /** True when every film that year has a length. */
+  allTimed: boolean;
+  /** Hearted films (else 4½ stars and up), best first, at most three. */
+  favourites: Movie[];
+  /** The film she went back to most: watched twice or more, or marked as a rewatch. */
+  comfort: { movie: Movie; times: number } | null;
+}
+
+/** Best first: higher rating, then more recent (the list comes newest first and sort is stable). */
+function favouritesOf(list: Movie[]): Movie[] {
+  const hearted = list.filter((m) => m.fav);
+  const pool = hearted.length ? hearted : list.filter((m) => (m.rating ?? 0) >= 4.5);
+  return [...pool].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 3);
+}
+
+function comfortOf(list: Movie[]): WrappedFacts['comfort'] {
+  const key = (m: Movie) => (m.tmdbId ? `t${m.tmdbId}` : `n${m.title.trim().toLowerCase()}`);
+  const groups = new Map<string, Movie[]>();
+  for (const m of list) groups.set(key(m), [...(groups.get(key(m)) ?? []), m]);
+  let best: WrappedFacts['comfort'] = null;
+  for (const g of groups.values()) {
+    if (g.length >= 2 && (!best || g.length > best.times)) best = { movie: g[0], times: g.length };
+  }
+  if (best) return best;
+  const again = list.find((m) => m.rewatch);
+  return again ? { movie: again, times: 1 } : null;
 }
 
 export function wrappedFacts(year: number, movies: Movie[], series: Series[]): WrappedFacts {
@@ -126,5 +154,9 @@ export function wrappedFacts(year: number, movies: Movie[], series: Series[]): W
     shows,
     first: list.at(-1) ?? null,
     latest: list[0] ?? null,
+    minutes: list.reduce((sum, m) => sum + (m.runtime ?? 0), 0),
+    allTimed: list.length > 0 && list.every((m) => !!m.runtime),
+    favourites: favouritesOf(list),
+    comfort: comfortOf(list),
   };
 }

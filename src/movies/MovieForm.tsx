@@ -9,6 +9,7 @@ import TitleSearch from './TitleSearch';
 import FormTicket from './FormTicket';
 import DateChips from './DateChips';
 import { HeartToggle, RatingInput } from '../components/Rating';
+import { attachRuntime } from '../lib/runtimes';
 
 interface Props {
   initial?: Movie;
@@ -80,6 +81,7 @@ export default function MovieForm({ initial, onSaved }: Props) {
     }
     // Save first, poster after: weak cinema Wi-Fi must never hold up or lose the entry.
     if (picked?.posterPath) void attachPoster(m.id, picked.posterPath);
+    if (picked) void attachRuntime(m.id, picked.tmdbId);
     onSaved(m);
   }
 

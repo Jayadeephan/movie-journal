@@ -961,3 +961,12 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
   background: rgba(20,4,8,.55); color: #ff4d6d; font-size: 15px; line-height: 1; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 @media (prefers-reduced-motion: reduce) { .star.lit, .heart-btn.pop svg, .heart-btn.pop .heart-burst { animation: none; } }
+
+/* Four numbers (with hours) sit as a 2 × 2 block. */
+.stats:has(> li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Wrapped favourites: one, two or three posters. */
+.wrapped-posters.n1 { grid-template-columns: minmax(0, 170px); }
+.wrapped-posters.n3 { grid-template-columns: repeat(3, minmax(0, 104px)); gap: 12px; }
+.wrapped-posters.n3 .wrapped-poster:nth-child(2) { transform: translateY(-10px); }
+.wrapped-posters.n3 .title-card, .wrapped-posters.n3 figcaption { font-size: 14px; }
+.wrapped-posters.n3 .title-card { padding: 8px 8px 12px; }

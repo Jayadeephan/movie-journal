@@ -87,3 +87,30 @@ test('wrappedFacts sums up the year', () => {
   expect(f.latest?.title).toBe('Last One');
   expect(wrappedFacts(2027, [a], [])).toMatchObject({ films: 0, busiest: null, first: null, latest: null, shows: 0 });
 });
+
+test('wrappedFacts: hours, favourites and the comfort film', () => {
+  const a = movie({ watchedOn: '2026-02-01', title: 'Comfy', runtime: 100, tmdbId: 9 });
+  const b = movie({ watchedOn: '2026-05-01', title: 'Comfy', runtime: 100, tmdbId: 9, rewatch: true });
+  const c = movie({ watchedOn: '2026-06-01', title: 'Loved', runtime: 130, fav: true, rating: 4 });
+  const d = movie({ watchedOn: '2026-07-01', title: 'Adored', fav: true, rating: 5 });
+  const f = wrappedFacts(2026, [a, b, c, d], []);
+  expect(f.minutes).toBe(330);
+  expect(f.allTimed).toBe(false);
+  expect(f.favourites.map((m) => m.title)).toEqual(['Adored', 'Loved']);
+  expect(f.comfort).toMatchObject({ times: 2 });
+  expect(f.comfort?.movie.title).toBe('Comfy');
+});
+
+test('wrappedFacts: favourites fall back to 4½ stars and up; no comfort film without a repeat', () => {
+  const a = movie({ watchedOn: '2026-02-01', title: 'Great', rating: 4.5 });
+  const b = movie({ watchedOn: '2026-03-01', title: 'Fine', rating: 3 });
+  const f = wrappedFacts(2026, [a, b], []);
+  expect(f.favourites.map((m) => m.title)).toEqual(['Great']);
+  expect(f.comfort).toBeNull();
+  expect(f.minutes).toBe(0);
+});
+
+test('wrappedFacts: a single film marked rewatch is the comfort film', () => {
+  const a = movie({ watchedOn: '2026-02-01', title: 'Old Friend', rewatch: true });
+  expect(wrappedFacts(2026, [a], []).comfort).toMatchObject({ times: 1 });
+});

@@ -8,6 +8,7 @@ import { boardWords, pickWords, wrappedFacts } from '../lib/home';
 import { parseLocal } from '../lib/dates';
 import { getName } from '../lib/profile';
 import TitleCard from '../movies/TitleCard';
+import { ratingText } from '../components/Rating';
 import type { Movie } from '../types';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -56,6 +57,15 @@ export default function WrappedScreen() {
         <p className="wrapped-sub">{f.inTheatres} in theatres · {f.streaming} streaming</p>
       </>
     ) });
+    const hours = Math.round(f.minutes / 60);
+    if (hours >= 1) cards.push({ key: 'hours', body: (
+      <>
+        <span className="kicker">{f.allTimed ? 'You spent' : 'You spent at least'}</span>
+        <p className="wrapped-big">{hours}</p>
+        <p className="wrapped-word">{hours === 1 ? 'hour' : 'hours'}</p>
+        <p className="wrapped-sub">watching films</p>
+      </>
+    ) });
     if (f.busiest && f.busiest.films >= 2) cards.push({ key: 'month', body: (
       <>
         <span className="kicker">Your busiest month</span>
@@ -68,6 +78,21 @@ export default function WrappedScreen() {
         <span className="kicker">Your favourite place</span>
         <p className="wrapped-big wrapped-name">{f.topPlace}</p>
         <p className="wrapped-sub">{f.topCount} films there</p>
+      </>
+    ) });
+    if (f.favourites.length) cards.push({ key: 'favs', body: (
+      <>
+        <span className="kicker">Your favourites</span>
+        <div className={`wrapped-posters n${f.favourites.length}`}>
+          {f.favourites.map((m) => <Poster key={m.id} movie={m} label={m.rating ? ratingText(m.rating) : '♥'} />)}
+        </div>
+      </>
+    ) });
+    if (f.comfort) cards.push({ key: 'comfort', body: (
+      <>
+        <span className="kicker">Your comfort film</span>
+        <p className="wrapped-big wrapped-name">{f.comfort.movie.title}</p>
+        <p className="wrapped-sub">{f.comfort.times >= 2 ? `Watched ${f.comfort.times} times this year` : 'You went back for another round'}</p>
       </>
     ) });
     if (f.shows >= 1) cards.push({ key: 'shows', body: (

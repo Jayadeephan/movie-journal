@@ -120,3 +120,11 @@ test('favourites wear a small heart and say so', async () => {
   expect(loved.querySelector('.fav-badge')).not.toBeNull();
   expect(screen.getByRole('link', { name: /Just Fine/ }).querySelector('.fav-badge')).toBeNull();
 });
+
+test('the year numbers include hours of films once lengths are known', async () => {
+  await addMovie({ title: 'Long One', watchedOn: '2026-03-01', venue: 'theatre', place: 'PVR', runtime: 150 });
+  await addMovie({ title: 'Short One', watchedOn: '2026-03-02', venue: 'theatre', place: 'PVR', runtime: 90 });
+  ui();
+  const stats = await screen.findByRole('list', { name: 'Year in numbers' });
+  expect(within(stats).getByText('4').nextSibling).toHaveTextContent('hours');
+});

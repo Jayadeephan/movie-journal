@@ -6,6 +6,7 @@ import { periodStats, recapLine, yearStats } from '../lib/stats';
 import { parseLocal, todayLocal } from '../lib/dates';
 import PosterCard from './PosterCard';
 import YearStats from './YearStats';
+import { watchHours } from '../lib/runtimes';
 import { EmptyReel } from '../components/Illustrations';
 import { posterQueue } from '../lib/posters';
 import Fab from '../components/Fab';
@@ -44,7 +45,7 @@ export default function PosterWall() {
         </div>
       </div>
       {missing > 0 && <Link to="/posters" className="find-pill">Find posters for {missing}</Link>}
-      <YearStats {...yearStats(movies, year)} />
+      <YearStats {...yearStats(movies, year)} hours={watchHours(movies.filter((m) => !m.deletedAt && m.watchedOn.startsWith(`${year}-`)))} />
       {months.map((g) => (
         <section key={g.key} className="month">
           <div className="month-head">

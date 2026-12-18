@@ -6,6 +6,7 @@ import ScrollToTop from './components/ScrollToTop';
 import { navDirection, type NavDirection } from './lib/nav';
 import StorageBanner from './components/StorageBanner';
 import { openDb, requestPersist } from './db/db';
+import { fillRuntimes } from './lib/runtimes';
 import AddMovieScreen from './movies/AddMovieScreen';
 import PosterWall from './movies/PosterWall';
 import TicketScreen from './movies/TicketScreen';
@@ -41,7 +42,10 @@ function Shell() {
     openDb().then((r) => {
       if (!live) return;
       setStorageOk(r.ok);
-      if (r.ok) void requestPersist();
+      if (r.ok) {
+        void requestPersist();
+        void fillRuntimes();
+      }
     });
     return () => {
       live = false;

@@ -10,6 +10,7 @@ vi.mock('../lib/tmdb', () => ({
   hasTmdb: () => true,
   searchMovies: vi.fn(async () => []),
   downloadPoster: vi.fn(async () => new Blob(['p'], { type: 'image/jpeg' })),
+  movieRuntime: vi.fn(async () => 142),
 }));
 
 beforeEach(async () => {
@@ -88,6 +89,7 @@ test('picking a result stores tmdbId, year and posterId', async () => {
   const [m] = await listMovies();
   expect(m).toMatchObject({ tmdbId: 7, year: 2024, title: 'Kaadhal Express' });
   expect(downloadPoster).toHaveBeenCalledWith('/p.jpg');
+  await waitFor(async () => expect((await listMovies())[0].runtime).toBe(142));
 });
 
 test('poster download failure still saves the movie', async () => {
