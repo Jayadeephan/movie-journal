@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'icons/apple-touch-180.png'],
       manifest: {
-        name: 'Movie Journal',
-        short_name: 'Journal',
+        name: "Janani's journal",
+        short_name: "Janani's journal",
         description: 'Her movie log, diary and vision board.',
         start_url: './',
         scope: './',
