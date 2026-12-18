@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { buzz } from '../lib/haptics';
 import type { Movie, Venue, WatchItem } from '../types';
 import { addMovie, updateMovie, useMovies, type MovieInput } from '../db/movies';
 import { putBlob } from '../db/blobs';
@@ -87,6 +88,7 @@ export default function MovieForm({ initial, wish, onSaved }: Props) {
     if (picked?.posterPath) void attachPoster(m.id, picked.posterPath);
     const tmdbId = picked?.tmdbId ?? input.tmdbId;
     if (tmdbId && !m.runtime) void attachRuntime(m.id, tmdbId);
+    buzz(15);
     onSaved(m);
   }
 

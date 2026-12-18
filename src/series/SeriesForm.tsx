@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { buzz } from '../lib/haptics';
 import { HeartToggle, RatingInput } from '../components/Rating';
 import type { Series, SeriesStatus } from '../types';
 import { addSeries, updateSeries, useSeries, type SeriesInput } from '../db/series';
@@ -90,6 +91,7 @@ export default function SeriesForm({ initial, onSaved }: Props) {
       return;
     }
     if (picked?.posterPath) void attachPoster(s.id, picked.posterPath);
+    buzz(15);
     onSaved(s);
   }
 

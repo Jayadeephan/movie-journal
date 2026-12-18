@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { buzz } from '../lib/haptics';
 import { Link } from 'react-router-dom';
 import { finishSeries, useSeries } from '../db/series';
 import { finishedByMonth, seriesRecapLine, watchingNow } from '../lib/series';
@@ -19,6 +20,7 @@ function FinishTick({ title, onDone }: { title: string; onDone(): void }) {
       disabled={ticked}
       onClick={() => {
         setTicked(true);
+        buzz(15);
         setTimeout(onDone, 450);
       }}
     >

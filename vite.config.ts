@@ -19,6 +19,11 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#2a0d12',
         theme_color: '#2a0d12',
+        // Long-press the app icon on Android for these.
+        shortcuts: [
+          { name: 'Log a movie', short_name: 'Log a movie', url: './#/movies/new', icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Write today', short_name: 'Write today', url: './#/diary/new', icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
