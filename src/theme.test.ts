@@ -15,3 +15,10 @@ test('page entrance animations let go when they finish', async () => {
     expect(r, r).not.toMatch(/\bboth\b/);
   }
 });
+
+test('the area past the page (under the tab bar on iPhone Safari) is painted in the bar colour', async () => {
+  const s = await css();
+  expect(s).toMatch(/html\s*\{[^}]*background:\s*var\(--bar\)/);
+  // The page keeps its own background, at least a screen tall, so long pages are unchanged.
+  expect(s).toMatch(/body\s*\{[^}]*min-height:\s*100%/);
+});

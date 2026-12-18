@@ -21,9 +21,12 @@
 }
 
 * { box-sizing: border-box; min-width: 0; }
-html, body, #root { height: 100%; }
+/* iPhone Safari paints the strip below the page (under the tab bar) with the html background,
+   so that is the bar colour; the page itself carries the cream/maroon on body. */
+html { height: 100%; background: var(--bar); }
+#root { min-height: 100%; }
 body {
-  margin: 0;
+  margin: 0; min-height: 100%;
   background: radial-gradient(120% 60% at 50% -10%, var(--glow), var(--bg) 70%) fixed var(--bg);
   color: var(--ink);
   font: 16px/1.5 var(--body);
