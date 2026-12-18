@@ -29,3 +29,7 @@ test('on phones the tab bar is a solid colour, and the page base colour matches 
   expect(s).toMatch(/@media \(max-width: 767px\) \{\s*\.tabs, \.tabs::after \{[^}]*background: var\(--bar\)/);
   expect(s).toMatch(/body\s*\{[^}]*background-color:\s*var\(--bar\)/);
 });
+
+test('every page is at least as tall as the full screen, so short pages behave like long ones in iPhone Safari', async () => {
+  expect(await css()).toMatch(/body\s*\{[^}]*min-height:\s*100lvh/);
+});

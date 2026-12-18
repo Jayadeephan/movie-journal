@@ -26,7 +26,9 @@
 html { height: 100%; background: var(--bar); }
 #root { min-height: 100%; }
 body {
-  margin: 0; min-height: 100%;
+  /* At least the full screen with Safari's toolbars shrunk (lvh), so a short page like the empty
+     diary fills the screen and the tab bar sits at the very bottom, as it does on long pages. */
+  margin: 0; min-height: 100%; min-height: 100lvh;
   background: radial-gradient(120% 60% at 50% -10%, var(--glow), var(--bg) 70%) fixed;
   /* Hidden under the gradient, but it is the colour iPhone Safari uses for the strip below the page. */
   background-color: var(--bar);
