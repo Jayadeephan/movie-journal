@@ -16,6 +16,9 @@ interface Props {
   /** Poster already saved with the entry being edited. */
   posterId?: string;
   placeholder: string;
+  /** Overrides for the watchlist preview. */
+  kicker?: string;
+  stub?: [string, string];
 }
 
 export function shortDate(iso: string): string {
@@ -24,7 +27,7 @@ export function shortDate(iso: string): string {
 }
 
 /** A live preview of the ticket the form will print. Decorative: the fields below carry the real values. */
-export default function FormTicket({ title, venue, date, place, extra, posterPath, posterId, placeholder }: Props) {
+export default function FormTicket({ title, venue, date, place, extra, posterPath, posterId, placeholder, kicker, stub }: Props) {
   const saved = useBlobUrl(posterId);
   const src = posterPath ? `https://image.tmdb.org/t/p/w185${posterPath}` : saved;
   const name = title.trim();
@@ -34,12 +37,12 @@ export default function FormTicket({ title, venue, date, place, extra, posterPat
         {src ? <img src={src} alt="" /> : <TitleCard title={name || '?'} venue={venue} />}
       </div>
       <div className="form-ticket-body">
-        <p className="form-ticket-kicker">{venue === 'theatre' ? 'Admit one' : 'Now streaming'}</p>
+        <p className="form-ticket-kicker">{kicker ?? (venue === 'theatre' ? 'Admit one' : 'Now streaming')}</p>
         <p className={`form-ticket-title${name ? '' : ' empty'}`}>{name || placeholder}</p>
         {extra && <p className="form-ticket-extra">{extra}</p>}
         <div className="form-ticket-stub">
-          <span>{shortDate(date) || 'Pick a date'}</span>
-          <span className="form-ticket-place">{place.trim() || (venue === 'theatre' ? 'Where?' : 'Which app?')}</span>
+          <span>{stub?.[0] ?? (shortDate(date) || 'Pick a date')}</span>
+          <span className="form-ticket-place">{stub?.[1] ?? (place.trim() || (venue === 'theatre' ? 'Where?' : 'Which app?'))}</span>
         </div>
       </div>
     </div>

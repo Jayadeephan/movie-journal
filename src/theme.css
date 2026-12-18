@@ -970,3 +970,29 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .wrapped-posters.n3 .wrapped-poster:nth-child(2) { transform: translateY(-10px); }
 .wrapped-posters.n3 .title-card, .wrapped-posters.n3 figcaption { font-size: 14px; }
 .wrapped-posters.n3 .title-card { padding: 8px 8px 12px; }
+
+/* Movies: Want to watch shelf */
+.wish-shelf { display: flex; flex-direction: column; gap: 10px; }
+.wish-row {
+  list-style: none; margin: 0 -16px; padding: 4px 16px 10px; display: flex; gap: 12px; overflow-x: auto;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.wish-row::-webkit-scrollbar { display: none; }
+.wish-row > li { flex: 0 0 104px; scroll-snap-align: start; }
+.wish-card { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.wish-card .poster { border-radius: 10px; }
+.wish-card .title-card, .wish-sheet .title-card { font-size: 15px; padding: 8px 8px 12px; }
+.wish-card:active .poster { transform: scale(.96); }
+.wish-title { font-size: 13px; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wish-add {
+  display: grid; place-items: center; aspect-ratio: 2 / 3; border-radius: 10px; border: 2px dashed var(--line);
+  color: var(--muted); font-size: 30px; text-decoration: none;
+}
+.wish-empty {
+  display: flex; align-items: center; gap: 10px; padding: 16px; border-radius: 14px; border: 2px dashed var(--line);
+  color: var(--muted); font-weight: 700; text-decoration: none;
+}
+.wish-empty span { font-size: 22px; color: var(--accent); }
+.wish-sheet-head { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: end; }
+.wish-sheet-head .poster { border-radius: 10px; }
+.wish-sheet-head h2 { margin: 2px 0 0; font: 800 28px/1.05 var(--display); }

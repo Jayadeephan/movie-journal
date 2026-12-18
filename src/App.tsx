@@ -8,6 +8,7 @@ import StorageBanner from './components/StorageBanner';
 import { openDb, requestPersist } from './db/db';
 import { fillRuntimes } from './lib/runtimes';
 import AddMovieScreen from './movies/AddMovieScreen';
+import AddWishScreen from './movies/AddWishScreen';
 import PosterWall from './movies/PosterWall';
 import TicketScreen from './movies/TicketScreen';
 import { ToastProvider } from './components/toast';
@@ -71,6 +72,7 @@ function Shell() {
           <Route path="/" element={<Home />} />
           <Route path="/movies" element={<PosterWall />} />
           <Route path="/movies/new" element={<AddMovieScreen />} />
+          <Route path="/movies/wish" element={<AddWishScreen />} />
           <Route path="/movies/:id" element={<TicketScreen />} />
           <Route path="/movies/:id/edit" element={<EditMovieScreen />} />
           <Route path="/series" element={<SeriesWall />} />

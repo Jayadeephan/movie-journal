@@ -10,6 +10,7 @@ import { watchHours } from '../lib/runtimes';
 import { EmptyReel } from '../components/Illustrations';
 import { posterQueue } from '../lib/posters';
 import Fab from '../components/Fab';
+import WatchShelf from './WatchShelf';
 
 export default function PosterWall() {
   const movies = useMovies();
@@ -23,6 +24,7 @@ export default function PosterWall() {
         <h1>Your movies</h1>
         <p>Every film you watch becomes a poster on this wall. Start with the last one you saw.</p>
         <Link to="/movies/new" className="btn">Add your first movie</Link>
+        <Link to="/movies/wish" className="btn ghost">Save one you want to watch</Link>
       </section>
     );
   }
@@ -46,6 +48,7 @@ export default function PosterWall() {
       </div>
       {missing > 0 && <Link to="/posters" className="find-pill">Find posters for {missing}</Link>}
       <YearStats {...yearStats(movies, year)} hours={watchHours(movies.filter((m) => !m.deletedAt && m.watchedOn.startsWith(`${year}-`)))} />
+      <WatchShelf />
       {months.map((g) => (
         <section key={g.key} className="month">
           <div className="month-head">

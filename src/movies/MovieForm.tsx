@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { Movie, Venue } from '../types';
+import type { Movie, Venue, WatchItem } from '../types';
 import { addMovie, updateMovie, useMovies, type MovieInput } from '../db/movies';
 import { putBlob } from '../db/blobs';
 import { downloadPoster, type TmdbResult } from '../lib/tmdb';
@@ -13,6 +13,8 @@ import { attachRuntime } from '../lib/runtimes';
 
 interface Props {
   initial?: Movie;
+  /** A film from Want to watch, to start from. */
+  wish?: WatchItem;
   onSaved(m: Movie): void;
 }
 
@@ -25,9 +27,9 @@ async function attachPoster(movieId: string, posterPath: string) {
   }
 }
 
-export default function MovieForm({ initial, onSaved }: Props) {
+export default function MovieForm({ initial, wish, onSaved }: Props) {
   const movies = useMovies() ?? [];
-  const [title, setTitle] = useState(initial?.title ?? '');
+  const [title, setTitle] = useState(initial?.title ?? wish?.title ?? '');
   const [picked, setPicked] = useState<TmdbResult | null>(null);
   const [watchedOn, setWatchedOn] = useState(initial?.watchedOn ?? todayLocal());
   const [venue, setVenue] = useState<Venue>(initial?.venue ?? 'theatre');
@@ -56,6 +58,8 @@ export default function MovieForm({ initial, onSaved }: Props) {
     };
     if (picked) {
       tmdb = { tmdbId: picked.tmdbId, year: picked.year, posterId: undefined };
+    } else if (wish && title.trim() === wish.title) {
+      tmdb = { tmdbId: wish.tmdbId, year: wish.year, posterId: wish.posterId };
     } else if (initial && title.trim() !== initial.title) {
       // Title retyped by hand: the old poster no longer matches.
       tmdb = { tmdbId: undefined, year: undefined, posterId: undefined };
@@ -81,7 +85,8 @@ export default function MovieForm({ initial, onSaved }: Props) {
     }
     // Save first, poster after: weak cinema Wi-Fi must never hold up or lose the entry.
     if (picked?.posterPath) void attachPoster(m.id, picked.posterPath);
-    if (picked) void attachRuntime(m.id, picked.tmdbId);
+    const tmdbId = picked?.tmdbId ?? input.tmdbId;
+    if (tmdbId && !m.runtime) void attachRuntime(m.id, tmdbId);
     onSaved(m);
   }
 
@@ -93,7 +98,7 @@ export default function MovieForm({ initial, onSaved }: Props) {
         date={watchedOn}
         place={place}
         posterPath={picked?.posterPath}
-        posterId={picked ? undefined : initial?.posterId}
+        posterId={picked ? undefined : initial?.posterId ?? wish?.posterId}
         placeholder="Which movie?"
       />
       <TitleSearch
