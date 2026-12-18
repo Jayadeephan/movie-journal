@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useBackTo } from '../lib/backTo';
 import { dropSeries, finishSeries, getSeries, restoreSeries, softDeleteSeries } from '../db/series';
 import { entriesForSeries } from '../db/diary';
 import { useBlobUrl } from '../db/blobs';
@@ -18,6 +19,7 @@ function dateLines(s: Series): string[] {
 }
 
 export default function SeriesTicket() {
+  const back = useBackTo('/series', 'Series');
   const { id = '' } = useParams();
   const nav = useNavigate();
   const undo = useUndoToast();
@@ -48,7 +50,7 @@ export default function SeriesTicket() {
 
   return (
     <section className="screen narrow detail">
-      <Link to="/series" className="back">← Series</Link>
+      <Link to={back.to} className="back">← {back.label}</Link>
       {fresh && <p className="printed" role="status">Added to your shelf</p>}
       <article className={`ticket streaming${series.status === 'dropped' ? ' dropped' : ''}${fresh ? ' printing' : ''}`}>
         {poster && (

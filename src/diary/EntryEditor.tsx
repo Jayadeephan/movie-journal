@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useBackTo } from '../lib/backTo';
 import { addEntry, getEntry, restoreEntry, softDeleteEntry, updateEntry, type EntryInput } from '../db/diary';
 import { useMovies } from '../db/movies';
 import { putBlob } from '../db/blobs';
@@ -17,6 +18,7 @@ const SAVE_AFTER_MS = 800;
 type Draft = Pick<EntryInput, 'date' | 'body' | 'photoIds'> & { title: string; movieId?: string; seriesId?: string };
 
 export default function EntryEditor() {
+  const back = useBackTo('/diary', 'Diary');
   const { id: routeId } = useParams();
   const [params] = useSearchParams();
   const nav = useNavigate();
@@ -147,7 +149,7 @@ export default function EntryEditor() {
   return (
     <section className="screen narrow">
       <div className="editor-bar">
-        <Link to="/diary" className="back">← Diary</Link>
+        <Link to={back.to} className="back">← {back.label}</Link>
         <Link to="/diary" className="btn">Done</Link>
       </div>
       <div className="field">

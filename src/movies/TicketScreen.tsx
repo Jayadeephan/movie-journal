@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useBackTo } from '../lib/backTo';
 import { getMovie, restoreMovie, softDeleteMovie } from '../db/movies';
 import { entriesForMovie } from '../db/diary';
 import { useBlobUrl } from '../db/blobs';
@@ -9,6 +10,7 @@ import TitleCard from './TitleCard';
 import { firstLine } from '../lib/text';
 
 export default function TicketScreen() {
+  const back = useBackTo('/movies', 'Movies');
   const { id = '' } = useParams();
   const nav = useNavigate();
   const undo = useUndoToast();
@@ -35,7 +37,7 @@ export default function TicketScreen() {
 
   return (
     <section className="screen narrow detail">
-      <Link to="/movies" className="back">← Movies</Link>
+      <Link to={back.to} className="back">← {back.label}</Link>
       {fresh && <p className="printed" role="status">Added to your wall</p>}
       <article className={`ticket ${movie.venue}${fresh ? ' printing' : ''}`}>
         {poster && (

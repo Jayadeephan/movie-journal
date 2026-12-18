@@ -2,13 +2,14 @@ import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useBlobUrl } from '../db/blobs';
 import TitleCard from '../movies/TitleCard';
+import { FROM_HOME } from '../lib/backTo';
 import type { Movie } from '../types';
 
 function FanCard({ movie, style }: { movie: Movie; style: CSSProperties }) {
   const url = useBlobUrl(movie.posterId);
   return (
     <li style={style}>
-      <Link to={`/movies/${movie.id}`} aria-label={movie.title} className="fan-card">
+      <Link to={`/movies/${movie.id}`} state={FROM_HOME} aria-label={movie.title} className="fan-card">
         {url ? <img src={url} alt="" /> : <TitleCard title={movie.title} venue={movie.venue} />}
       </Link>
     </li>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FROM_HOME } from '../lib/backTo';
 import { useMovies } from '../db/movies';
 import { useSeries } from '../db/series';
 import { useEntries } from '../db/diary';
@@ -17,7 +18,7 @@ function DayLink({ item }: { item: DayItem }) {
   const sub = [KIND[item.kind], item.place?.trim()].filter(Boolean).join(' · ');
   return (
     <li>
-      <Link to={hrefOf(item)} className={`day-row ${item.kind}`}>
+      <Link to={hrefOf(item)} state={FROM_HOME} className={`day-row ${item.kind}`}>
         {url ? <img className="day-thumb" src={url} alt="" /> : <span className="day-thumb" aria-hidden="true" />}
         <span className="day-text">
           <span className="day-title">{item.title}</span>

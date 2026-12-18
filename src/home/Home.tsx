@@ -20,11 +20,12 @@ import TodayReminder from './TodayReminder';
 import WrappedBanner from './WrappedBanner';
 import YearDots from './YearDots';
 import PosterFan from './PosterFan';
+import { FROM_HOME } from '../lib/backTo';
 
 function LatestMovie({ movie }: { movie: Movie }) {
   const url = useBlobUrl(movie.posterId);
   return (
-    <Link to={`/movies/${movie.id}`} className="hero">
+    <Link to={`/movies/${movie.id}`} state={FROM_HOME} className="hero">
       {url && <img className="hero-backdrop" src={url} alt="" aria-hidden="true" />}
       <div className="hero-poster">
         {url ? <img src={url} alt="" /> : <TitleCard title={movie.title} venue={movie.venue} />}
@@ -108,7 +109,7 @@ export default function Home() {
           <h2 id="h-watching">Currently watching</h2>
           <ul className="shelf-row">
             {watching.map((s) => (
-              <li key={s.id}><SeriesCard series={s} /></li>
+              <li key={s.id}><SeriesCard series={s} state={FROM_HOME} /></li>
             ))}
           </ul>
         </section>
@@ -120,7 +121,7 @@ export default function Home() {
           <ul className="memories">
             {memories.map((m) => (
               <li key={`${m.kind}-${m.id}`}>
-                <Link to={m.kind === 'movie' ? `/movies/${m.id}` : m.kind === 'series' ? `/series/${m.id}` : `/diary/${m.id}`} className={`memory ${m.kind}`}>
+                <Link to={m.kind === 'movie' ? `/movies/${m.id}` : m.kind === 'series' ? `/series/${m.id}` : `/diary/${m.id}`} state={FROM_HOME} className={`memory ${m.kind}`}>
                   <span className="memory-when">{yearsAgo(m.yearsAgo)}</span>
                   <span className="memory-title">{m.title}</span>
                   <span className="memory-kind">{m.kind === 'movie' ? 'You watched' : m.kind === 'series' ? 'You finished' : 'You wrote'}</span>
