@@ -139,3 +139,27 @@ test('?series= pre-links the series', async () => {
   ui(`/diary/new?series=${sr.id}`);
   expect(await screen.findByText('Panchayat')).toBeInTheDocument();
 });
+
+test('a mood can be picked, saved with the entry, and tapped again to clear', async () => {
+  const e = await addEntry({ date: '2026-12-10', body: 'A day', photoIds: [] });
+  const u = userEvent.setup();
+  ui(`/diary/${e.id}`);
+  const moods = await screen.findByRole('group', { name: 'Mood' });
+  const good = screen.getByRole('button', { name: 'Good' });
+  expect(moods).toContainElement(good);
+  await u.click(good);
+  expect(good).toHaveAttribute('aria-pressed', 'true');
+  await waitFor(async () => expect((await getEntry(e.id))!.mood).toBe('good'), { timeout: 2500 });
+  await u.click(good);
+  await waitFor(async () => expect((await getEntry(e.id))!.mood).toBeUndefined(), { timeout: 2500 });
+});
+
+test('an empty page offers a writing prompt that stays the same for that day', async () => {
+  const { promptFor } = await import('../lib/mood');
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-15T10:00:00Z'));
+  ui('/diary/new');
+  expect(screen.getByLabelText('Write')).toHaveAttribute('placeholder', promptFor('2026-12-15'));
+  expect(promptFor('2026-12-15')).toBe(promptFor('2026-12-15'));
+  expect(promptFor('2026-12-15')).not.toBe(promptFor('2026-12-16'));
+});

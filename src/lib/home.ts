@@ -1,4 +1,4 @@
-import type { BoardItem, DiaryEntry, Movie, Series } from '../types';
+import type { BoardItem, DiaryEntry, Movie, Series, Mood } from '../types';
 import { alive, byNewest } from './order';
 import { periodStats } from './stats';
 
@@ -29,7 +29,7 @@ export function pickWords(words: string[], seed: string): string | null {
 
 export type DayKind = 'movie' | 'series' | 'diary';
 export interface DayItem { kind: DayKind; id: string; title: string; posterId?: string; place?: string }
-export interface DayStory { kind: DayKind; items: DayItem[] }
+export interface DayStory { kind: DayKind; items: DayItem[]; mood?: Mood }
 
 const RANK: Record<DayKind, number> = { movie: 0, series: 1, diary: 2 };
 
@@ -52,10 +52,17 @@ export function yearDays(year: number, movies: Movie[], series: Series[], entrie
   }
   for (const e of entries) if (!e.deletedAt) add(e.date, { kind: 'diary', id: e.id, title: e.title?.trim() || 'Diary entry' });
 
+  // That day's mood: from its most recently written diary entry that has one.
+  const moods = new Map<string, { mood: Mood; at: string }>();
+  for (const e of entries) {
+    if (e.deletedAt || !e.mood) continue;
+    const old = moods.get(e.date);
+    if (!old || e.updatedAt > old.at) moods.set(e.date, { mood: e.mood, at: e.updatedAt });
+  }
   const out = new Map<string, DayStory>();
   for (const [day, items] of days) {
     items.sort((a, b) => RANK[a.kind] - RANK[b.kind]);
-    out.set(day, { kind: items[0].kind, items });
+    out.set(day, { kind: items[0].kind, items, ...(moods.has(day) ? { mood: moods.get(day)!.mood } : {}) });
   }
   return out;
 }

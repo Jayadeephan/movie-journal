@@ -114,3 +114,8 @@ test('wrappedFacts: a single film marked rewatch is the comfort film', () => {
   const a = movie({ watchedOn: '2026-02-01', title: 'Old Friend', rewatch: true });
   expect(wrappedFacts(2026, [a], []).comfort).toMatchObject({ times: 1 });
 });
+
+test("yearDays carries that day's diary mood", () => {
+  const e: DiaryEntry = { id: 'd9', date: '2026-04-02', body: 'x', photoIds: [], mood: 'great', createdAt: 't', updatedAt: 't' };
+  expect(yearDays(2026, [], [], [e]).get('2026-04-02')?.mood).toBe('great');
+});

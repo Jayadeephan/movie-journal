@@ -65,3 +65,10 @@ test('entries are grouped under month headings', async () => {
   expect(await screen.findByRole('heading', { name: 'December 2026' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'November 2026' })).toBeInTheDocument();
 });
+
+test('an entry shows its mood', async () => {
+  const { addEntry } = await import('../db/diary');
+  await addEntry({ date: '2026-12-03', title: 'Sunny', body: 'x', photoIds: [], mood: 'great' });
+  ui();
+  expect(await screen.findByRole('img', { name: 'Mood: Great' })).toHaveTextContent('😄');
+});

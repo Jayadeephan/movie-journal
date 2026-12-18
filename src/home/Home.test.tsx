@@ -168,3 +168,10 @@ test('no fan with fewer than two earlier films', async () => {
   await screen.findByRole('region', { name: 'Latest movie' });
   expect(screen.queryByRole('list', { name: 'Before that' })).not.toBeInTheDocument();
 });
+
+test("a day's dot carries the mood of that day's diary", async () => {
+  await addEntry({ date: '2026-12-03', title: 'Sunny', body: 'x', photoIds: [], mood: 'great' });
+  ui();
+  const dot = await screen.findByRole('button', { name: /3 December/ });
+  expect(dot).toHaveClass('mood-great');
+});

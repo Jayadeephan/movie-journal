@@ -11,11 +11,13 @@ import LinkPicker from './LinkPicker';
 import { useSeries } from '../db/series';
 import { seasonLabel } from '../lib/series';
 import PhotoStrip from './PhotoStrip';
+import { MOODS, promptFor } from '../lib/mood';
+import { buzz } from '../lib/haptics';
 
 const MAX_PHOTOS = 4;
 const SAVE_AFTER_MS = 800;
 
-type Draft = Pick<EntryInput, 'date' | 'body' | 'photoIds'> & { title: string; movieId?: string; seriesId?: string };
+type Draft = Pick<EntryInput, 'date' | 'body' | 'photoIds' | 'mood'> & { title: string; movieId?: string; seriesId?: string };
 
 export default function EntryEditor() {
   const back = useBackTo('/diary', 'Diary');
@@ -51,7 +53,7 @@ export default function EntryEditor() {
     if (!routeId) return;
     getEntry(routeId).then((e) => {
       if (!e || e.deletedAt) return setStatus('missing');
-      setDraft({ date: e.date, title: e.title ?? '', body: e.body, photoIds: e.photoIds, movieId: e.movieId, seriesId: e.seriesId });
+      setDraft({ date: e.date, title: e.title ?? '', body: e.body, photoIds: e.photoIds, movieId: e.movieId, seriesId: e.seriesId, mood: e.mood });
       setStatus('ready');
     });
   }, [routeId]);
@@ -63,7 +65,7 @@ export default function EntryEditor() {
       if (!dirty.current) return;
       dirty.current = false;
       const d = latest.current;
-      const input: EntryInput = { date: d.date, title: d.title.trim() || undefined, body: d.body, photoIds: d.photoIds, movieId: d.movieId, seriesId: d.seriesId };
+      const input: EntryInput = { date: d.date, title: d.title.trim() || undefined, body: d.body, photoIds: d.photoIds, movieId: d.movieId, seriesId: d.seriesId, mood: d.mood };
       try {
         if (idRef.current) {
           await updateEntry(idRef.current, input);
@@ -156,6 +158,23 @@ export default function EntryEditor() {
         <label htmlFor="de-date" className="label">Date</label>
         <input id="de-date" type="date" className="input" value={draft.date} max="9999-12-31" onChange={(e) => e.target.value && change({ date: e.target.value })} />
       </div>
+      <div className="mood-row" role="group" aria-label="Mood">
+        {MOODS.map((m) => (
+          <button
+            key={m.value}
+            type="button"
+            className="mood-btn"
+            aria-label={m.label}
+            aria-pressed={draft.mood === m.value}
+            onClick={() => {
+              buzz(8);
+              change({ mood: draft.mood === m.value ? undefined : m.value });
+            }}
+          >
+            <span aria-hidden="true">{m.emoji}</span>
+          </button>
+        ))}
+      </div>
       <input
         aria-label="Title (optional)"
         className="input title-input"
@@ -166,7 +185,7 @@ export default function EntryEditor() {
       <textarea
         aria-label="Write"
         className="input page"
-        placeholder="Write here…"
+        placeholder={promptFor(draft.date)}
         value={draft.body}
         onChange={(e) => change({ body: e.target.value })}
       />

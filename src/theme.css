@@ -996,3 +996,22 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .wish-sheet-head { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: end; }
 .wish-sheet-head .poster { border-radius: 10px; }
 .wish-sheet-head h2 { margin: 2px 0 0; font: 800 28px/1.05 var(--display); }
+
+/* Mood: picker in the diary editor, emoji in the list, colours in the year dots */
+.mood-row { display: flex; justify-content: space-between; gap: 6px; }
+.mood-btn {
+  flex: 1; display: grid; place-items: center; height: 52px; padding: 0; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); font-size: 26px; cursor: pointer; filter: grayscale(.6); opacity: .75;
+  transition: transform .15s var(--ease), filter .15s, opacity .15s; -webkit-tap-highlight-color: transparent;
+}
+.mood-btn[aria-pressed='true'] { filter: none; opacity: 1; border-color: var(--accent); background: var(--glow); transform: scale(1.06); }
+.mood-btn:active { transform: scale(.94); }
+.entry-mood { margin-left: 6px; font-size: 15px; }
+.dot.mood-great { --mood: #f5b83d; }
+.dot.mood-good { --mood: #7ccf8a; }
+.dot.mood-okay { --mood: #cdb98f; }
+.dot.mood-low { --mood: #7d9bd6; }
+.dot.mood-sad { --mood: #a387d9; }
+/* A diary-only day takes the mood's colour; a day with a film or show keeps its colour and gets a mood ring. */
+.dot.diary[class*='mood-']::before { background: var(--mood); }
+.dot.movie[class*='mood-']::before, .dot.series[class*='mood-']::before { box-shadow: 0 0 0 2px var(--mood); }

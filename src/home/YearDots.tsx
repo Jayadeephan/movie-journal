@@ -52,7 +52,7 @@ export default function YearDots({ year, today }: { year: number; today: string 
             <span className="dots-days">
               {m.days.map((day) => {
                 const story = days.get(day);
-                const cls = ['dot', story?.kind ?? 'empty', day > today ? 'future' : '', day === today ? 'today' : ''].filter(Boolean).join(' ');
+                const cls = ['dot', story?.kind ?? 'empty', story?.mood ? `mood-${story.mood}` : '', day > today ? 'future' : '', day === today ? 'today' : ''].filter(Boolean).join(' ');
                 return story ? (
                   <button
                     key={day}

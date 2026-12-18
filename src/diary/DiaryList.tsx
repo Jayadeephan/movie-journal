@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { MOODS, moodEmoji } from '../lib/mood';
 import { useEntries } from '../db/diary';
 import { useMovies } from '../db/movies';
 import { useBlobUrl } from '../db/blobs';
@@ -69,7 +70,10 @@ export default function DiaryList() {
                 <li key={e.id}>
                   <Link to={`/diary/${e.id}`} className="entry">
                     <span className="entry-text">
-                      <span className="entry-date">{formatDate(e.date)} · {weekday(e.date)}</span>
+                      <span className="entry-date">
+                        {formatDate(e.date)} · {weekday(e.date)}
+                        {e.mood && <span className="entry-mood" role="img" aria-label={`Mood: ${MOODS.find((m) => m.value === e.mood)?.label}`}>{moodEmoji(e.mood)}</span>}
+                      </span>
                       <span className="entry-line">{e.title || firstLine(e.body) || 'Photos'}</span>
                       {linkTitle && <span className="entry-movie">{linkTitle}</span>}
                     </span>
