@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Board } from '../types';
-import { startBoard, useBoardItems, useBoards } from '../db/boards';
+import { pageCount, startBoard, useBoardItems, useBoards } from '../db/boards';
 import { todayLocal } from '../lib/dates';
 import { EmptyBoard } from '../components/Illustrations';
 import BoardSpread from './BoardSpread';
@@ -9,7 +9,7 @@ import BoardEditor from './BoardEditor';
 function BoardView({ board, editing, onDone }: { board: Board; editing: boolean; onDone: () => void }) {
   const items = useBoardItems(board.id) ?? [];
   if (editing) return <BoardEditor board={board} items={items} onDone={onDone} />;
-  return <BoardSpread items={items} />;
+  return <BoardSpread items={items} count={pageCount(board, items)} />;
 }
 
 export default function VisionScreen() {

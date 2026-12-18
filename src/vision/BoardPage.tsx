@@ -6,7 +6,7 @@ import BoardItemView from './BoardItemView';
 
 interface Props {
   items: BoardItem[];
-  page: 0 | 1;
+  page: number;
   /** Drawn in place of the plain pieces (edit mode passes its own). */
   children?: ReactNode;
   /** A tap on the paper itself, not on a piece. */

@@ -220,3 +220,38 @@ test('new photos get a polaroid frame, and the frame can be changed', async () =
   await u.click(await screen.findByRole('button', { name: 'Frame: Plain' }));
   expect(boards.updateItem).toHaveBeenLastCalledWith(saved.id, { frame: 'polaroid' });
 });
+
+test('+ Page adds a blank page, a piece can move there, and an empty page can be removed', async () => {
+  const a = await word('abundance');
+  const u = await edit();
+  expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Remove page' })).not.toBeInTheDocument();
+  await u.click(screen.getByRole('button', { name: 'Add page' }));
+  expect(await screen.findByRole('region', { name: 'Page 3' })).toBeInTheDocument();
+  expect(await screen.findByText('Page 3 of 3')).toBeInTheDocument();
+  // The new page is empty, so it can go again.
+  expect(screen.getByRole('button', { name: 'Remove page' })).toBeInTheDocument();
+
+  await u.click(screen.getByRole('button', { name: 'Words: abundance' }));
+  await u.selectOptions(screen.getByRole('combobox', { name: 'Move to page' }), '3');
+  await waitFor(async () => expect((await db.boardItems.get(a.id))!.page).toBe(2));
+  const page3 = screen.getByRole('region', { name: 'Page 3' });
+  expect(await within(page3).findByRole('button', { name: 'Words: abundance' })).toBeInTheDocument();
+});
+
+test('Remove page drops an empty page and keeps the rest', async () => {
+  await word('abundance');
+  const u = await edit();
+  await u.click(screen.getByRole('button', { name: 'Add page' }));
+  await u.click(await screen.findByRole('button', { name: 'Remove page' }));
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'Page 3' })).not.toBeInTheDocument());
+  expect(await screen.findByText(/of 2$/)).toBeInTheDocument();
+  expect(screen.getByText('abundance')).toBeInTheDocument();
+});
+
+test('at six pages + Page stops', async () => {
+  const u = await edit();
+  for (let k = 0; k < 4; k++) await u.click(screen.getByRole('button', { name: 'Add page' }));
+  expect(await screen.findByRole('region', { name: 'Page 6' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Add page' })).toBeDisabled();
+});

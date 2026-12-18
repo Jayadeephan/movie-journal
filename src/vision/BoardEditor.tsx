@@ -1,6 +1,6 @@
 import { useCallback, useState, type ChangeEvent } from 'react';
 import type { Board, BoardItem, PictureFrame, StickerName } from '../types';
-import { addItem, bringToFront, restoreItem, sendToBack, softDeleteItem, updateItem } from '../db/boards';
+import { addItem, addPage, bringToFront, MAX_PAGES, pageCount, removePage, restoreItem, sendToBack, softDeleteItem, updateItem } from '../db/boards';
 import { putBlob } from '../db/blobs';
 import { compressImage, imageSize } from '../lib/image';
 import { frontZ, newPose } from '../lib/board';
@@ -23,15 +23,17 @@ interface Props {
 
 export default function BoardEditor({ board, items, onDone }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
-  const [page, setPage] = useState<0 | 1>(0);
+  const [page, setPage] = useState(0);
+  const [goTo, setGoTo] = useState<{ page: number; n: number } | undefined>();
   const [sheet, setSheet] = useState<{ id?: string; initial?: WordsValue } | null>(null);
   const [error, setError] = useState('');
   const [stickers, setStickers] = useState(false);
   const toast = useUndoToast();
   const sel = items.find((i) => i.id === selected);
 
-  const onPage = (p: 0 | 1) => items.filter((i) => i.page === p);
-  const place = (p: 0 | 1) => ({
+  const count = pageCount(board, items);
+  const onPage = (p: number) => items.filter((i) => i.page === p);
+  const place = (p: number) => ({
     ...newPose(onPage(p).length, Math.random),
     boardId: board.id,
     page: p,
@@ -74,10 +76,14 @@ export default function BoardEditor({ board, items, onDone }: Props) {
     [toast],
   );
 
-  const toOtherPage = async (item: BoardItem) => {
-    const other = item.page === 0 ? 1 : 0;
+  const moveTo = async (item: BoardItem, to: number) => {
     setSelected(null);
-    await updateItem(item.id, { page: other, z: frontZ(onPage(other).map((i) => i.z)) });
+    await updateItem(item.id, { page: to, z: frontZ(onPage(to).map((i) => i.z)) });
+  };
+
+  const newPage = async () => {
+    await addPage(board.id);
+    setGoTo({ page: count, n: Date.now() });
   };
 
   return (
@@ -87,7 +93,21 @@ export default function BoardEditor({ board, items, onDone }: Props) {
           <div className="item-bar" role="toolbar" aria-label="Selected piece">
             <button type="button" className="btn small ghost" onClick={() => void bringToFront(sel.id)}>Bring to front</button>
             <button type="button" className="btn small ghost" onClick={() => void sendToBack(sel.id)}>Send to back</button>
-            <button type="button" className="btn small ghost" onClick={() => void toOtherPage(sel)}>Move to page {sel.page === 0 ? 2 : 1}</button>
+            {count === 2 ? (
+              <button type="button" className="btn small ghost" onClick={() => void moveTo(sel, sel.page === 0 ? 1 : 0)}>
+                Move to page {sel.page === 0 ? 2 : 1}
+              </button>
+            ) : (
+              <label className="btn small ghost select-btn">
+                <span aria-hidden="true">Move to…</span>
+                <select aria-label="Move to page" value="" onChange={(e) => void moveTo(sel, Number(e.target.value) - 1)}>
+                  <option value="" disabled>Move to page</option>
+                  {Array.from({ length: count }, (_, p) => p)
+                    .filter((p) => p !== sel.page)
+                    .map((p) => <option key={p} value={p + 1}>Page {p + 1}</option>)}
+                </select>
+              </label>
+            )}
             {sel.kind === 'picture' && (
               <button
                 type="button"
@@ -116,12 +136,18 @@ export default function BoardEditor({ board, items, onDone }: Props) {
           </label>
           <button type="button" className="btn small ghost" aria-label="Add words" onClick={() => setSheet({})}>+ Words</button>
           <button type="button" className="btn small ghost" aria-label="Add sticker" onClick={() => setStickers(true)}>+ Sticker</button>
+          <button type="button" className="btn small ghost" aria-label="Add page" disabled={count >= MAX_PAGES} onClick={() => void newPage()}>+ Page</button>
+          {count > 2 && onPage(page).length === 0 && (
+            <button type="button" className="btn small danger" onClick={() => void removePage(board.id, page)}>Remove page</button>
+          )}
           <button type="button" className="btn small" onClick={onDone}>Done</button>
         </div>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       <BoardSpread
         items={items}
+        count={count}
+        goTo={goTo}
         onPage={setPage}
         onBackground={(p) => {
           setSelected(null);

@@ -3,7 +3,7 @@ import { addMovie, getMovie, listMovies, softDeleteMovie, updateMovie } from '..
 import { addEntry, listEntries } from '../db/diary';
 import { getBlob, putBlob } from '../db/blobs';
 import { addSeries, getSeries, listSeries } from '../db/series';
-import { addItem, listItems, startBoard } from '../db/boards';
+import { addItem, listItems, startBoard, addPage } from '../db/boards';
 import { db } from '../db/db';
 import { exportAll, importAll } from './backup';
 
@@ -146,7 +146,7 @@ test('a damaged board item is refused', async () => {
   const v3 = {
     app: 'movie-journal', version: 3, exportedAt: now, movies: [], diary: [], series: [], blobs: [],
     boards: [{ id: 'board-2026', year: 2026, createdAt: now, updatedAt: now }],
-    boardItems: [{ id: 'x', boardId: 'board-2026', page: 3, kind: 'words', x: 1, y: 1, scale: 1, rotate: 0, z: 0, text: 'hi', style: 'strip', createdAt: now, updatedAt: now }],
+    boardItems: [{ id: 'x', boardId: 'board-2026', page: 6, kind: 'words', x: 1, y: 1, scale: 1, rotate: 0, z: 0, text: 'hi', style: 'strip', createdAt: now, updatedAt: now }],
   };
   await expect(importAll(textFile(JSON.stringify(v3)))).rejects.toThrow('This backup file is damaged.');
   expect(await db.boards.count()).toBe(0);
@@ -171,4 +171,26 @@ test('stickers and photo frames round-trip; unknown stickers are refused', async
   });
   await expect(importAll(textFile(JSON.stringify(bad({ kind: 'sticker', sticker: 'dragon' }))))).rejects.toThrow('This backup file is damaged.');
   await expect(importAll(textFile(JSON.stringify(bad({ kind: 'picture', blobId: 'b', frame: 'gold' }))))).rejects.toThrow('This backup file is damaged.');
+});
+
+test('extra vision board pages round-trip; impossible page numbers are refused', async () => {
+  const board = await addPage((await startBoard(2026)).id);
+  const w = await addItem({ boardId: board.id, page: 2, kind: 'words', x: 10, y: 10, scale: 1, rotate: 0, z: 0, text: 'p3', style: 'strip' });
+  const file = await asFile(await exportAll());
+  await resetDb();
+  await importAll(file);
+  expect((await db.boards.get(board.id))?.pages).toBe(3);
+  expect(await db.boardItems.get(w.id)).toEqual(w);
+
+  await resetDb();
+  const now = '2026-12-15T00:00:00.000Z';
+  const file2 = (pages: unknown, page: unknown) => textFile(JSON.stringify({
+    app: 'movie-journal', version: 3, exportedAt: now, movies: [], diary: [], series: [], blobs: [],
+    boards: [{ id: 'board-2026', year: 2026, pages, createdAt: now, updatedAt: now }],
+    boardItems: [{ id: 'x', boardId: 'board-2026', page, kind: 'words', x: 1, y: 1, scale: 1, rotate: 0, z: 0, text: 'hi', style: 'strip', createdAt: now, updatedAt: now }],
+  }));
+  await expect(importAll(file2(7, 0))).rejects.toThrow('This backup file is damaged.');
+  await expect(importAll(file2(6, 1.5))).rejects.toThrow('This backup file is damaged.');
+  await importAll(file2(6, 5));
+  expect((await db.boards.get('board-2026'))?.pages).toBe(6);
 });

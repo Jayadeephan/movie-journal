@@ -69,13 +69,14 @@ const STICKERS = ['star', 'heart', 'sparkle', 'film', 'moon', 'flower', 'sun', '
 const isBoard = (r: unknown): r is Board => {
   if (!isRow(r)) return false;
   const b = r as unknown as Board;
-  return str(b.createdAt) && num(b.year);
+  const pages = (b as { pages?: unknown }).pages;
+  return str(b.createdAt) && num(b.year) && (pages === undefined || (Number.isInteger(pages) && (pages as number) >= 2 && (pages as number) <= 6));
 };
 
 const isBoardItem = (r: unknown): r is BoardItem => {
   if (!isRow(r)) return false;
   const i = r as unknown as BoardItem;
-  if (!(str(i.boardId) && str(i.createdAt) && (i.page === 0 || i.page === 1))) return false;
+  if (!(str(i.boardId) && str(i.createdAt) && Number.isInteger(i.page) && i.page >= 0 && i.page <= 5)) return false;
   if (![i.x, i.y, i.scale, i.rotate, i.z].every(num)) return false;
   if (i.kind === 'picture') return str(i.blobId) && (i.aspect === undefined || num(i.aspect)) && (i.frame === undefined || FRAMES.includes(i.frame));
   if (i.kind === 'sticker') return STICKERS.includes(i.sticker as string);

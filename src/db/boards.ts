@@ -23,6 +23,42 @@ export function useBoards(): Board[] | undefined {
   return useLiveQuery(async () => (await db.boards.toArray()).filter((b) => !b.deletedAt).sort((a, b) => b.year - a.year));
 }
 
+export const MIN_PAGES = 2;
+export const MAX_PAGES = 6;
+
+/** Pages to show: the board's own count, but never fewer than a piece on a later page needs. */
+export function pageCount(board: Board, items: BoardItem[]): number {
+  const stored = Math.min(MAX_PAGES, Math.max(MIN_PAGES, board.pages ?? MIN_PAGES));
+  const used = items.reduce((m, i) => (i.deletedAt ? m : Math.max(m, i.page + 1)), 0);
+  return Math.min(MAX_PAGES, Math.max(stored, used));
+}
+
+/** One more blank page at the end, up to six. */
+export async function addPage(id: string): Promise<Board> {
+  const board = await db.boards.get(id);
+  if (!board) throw new Error('Board not found');
+  const n = pageCount(board, await listItems(id));
+  if (n >= MAX_PAGES) return board;
+  const next: Board = { ...board, pages: n + 1, updatedAt: now() };
+  await db.boards.put(next);
+  return next;
+}
+
+/** Remove an empty page; later pages move up one. Refuses a page with pieces on it, or going below two. */
+export async function removePage(id: string, page: number): Promise<boolean> {
+  return db.transaction('rw', [db.boards, db.boardItems], async () => {
+    const board = await db.boards.get(id);
+    if (!board) return false;
+    const items = await listItems(id);
+    const n = pageCount(board, items);
+    if (n <= MIN_PAGES || page < 0 || page >= n || items.some((i) => i.page === page)) return false;
+    const ts = now();
+    for (const i of items) if (i.page > page) await db.boardItems.put({ ...i, page: i.page - 1, updatedAt: ts });
+    await db.boards.put({ ...board, pages: n - 1, updatedAt: ts });
+    return true;
+  });
+}
+
 export async function listItems(id: string): Promise<BoardItem[]> {
   return (await db.boardItems.where('boardId').equals(id).toArray()).filter((i) => !i.deletedAt).sort((a, b) => a.z - b.z);
 }

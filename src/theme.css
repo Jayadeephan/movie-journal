@@ -635,11 +635,11 @@ span.day-thumb { display: block; }
 
 @media (min-width: 768px) {
   .spread { max-width: min(100%, calc((100vh - 240px) * 1.5)); }
-  .spread-pages { overflow: visible; scroll-snap-type: none; }
-  .spread-pages .board-page { flex: 1 1 0; }
-  .spread-pages .board-page:first-child { box-shadow: inset -26px 0 28px -22px rgba(70,40,15,.45), inset 0 0 0 1px rgba(120,80,40,.12); }
-  .spread-pages .board-page:last-child { box-shadow: inset 26px 0 28px -22px rgba(70,40,15,.45), inset 0 0 0 1px rgba(120,80,40,.12); }
-  .page-turn { display: none; }
+  /* Two pages side by side; with more than two, the spread flips two at a time. */
+  .spread-pages .board-page { flex: 0 0 50%; }
+  .spread-pages .board-page:nth-child(odd) { box-shadow: inset -26px 0 28px -22px rgba(70,40,15,.45), inset 0 0 0 1px rgba(120,80,40,.12); }
+  .spread-pages .board-page:nth-child(even) { box-shadow: inset 26px 0 28px -22px rgba(70,40,15,.45), inset 0 0 0 1px rgba(120,80,40,.12); }
+  .spread:not(.many) .page-turn { display: none; }
 }
 
 /* Vision board: edit mode */
@@ -888,3 +888,8 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
   .actions > .btn, .actions > label.btn { flex: 1 1 auto; }
   .actions > .btn.danger:only-child { flex: 0 0 auto; }
 }
+
+/* "Move to…" page picker: a pill with the real select laid invisibly on top */
+.select-btn { position: relative; }
+.select-btn select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.select-btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }

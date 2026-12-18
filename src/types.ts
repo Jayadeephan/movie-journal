@@ -57,6 +57,8 @@ export type StickerName = 'star' | 'heart' | 'sparkle' | 'film' | 'moon' | 'flow
 export interface Board {
   id: string;
   year: number;
+  /** How many pages the board has, 2 to 6; missing means 2. */
+  pages?: number;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;
@@ -66,7 +68,7 @@ export interface Board {
 export interface BoardItem {
   id: string;
   boardId: string;
-  page: 0 | 1;
+  page: number; // 0-based, 0 to 5
   kind: 'picture' | 'words' | 'sticker';
   x: number;
   y: number;
