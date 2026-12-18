@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 
@@ -26,6 +26,17 @@ test('pages slide forward going deeper, back coming out, and fade between tabs',
   expect(main).toHaveAttribute('data-nav', 'forward');
   await u.click(screen.getByRole('link', { name: /Movies/, current: false }));
   expect(main).toHaveAttribute('data-nav', 'back');
+});
+
+test('browser back (like the iPhone edge swipe) adds no slide of its own', async () => {
+  window.location.hash = '#/movies';
+  const u = userEvent.setup();
+  render(<App />);
+  const main = screen.getByRole('main');
+  await u.click(await screen.findByRole('link', { name: 'Add your first movie' }));
+  expect(main).toHaveAttribute('data-nav', 'forward');
+  window.history.back();
+  await waitFor(() => expect(main).toHaveAttribute('data-nav', 'none'));
 });
 
 test('shows a clear message when the browser blocks storage', async () => {

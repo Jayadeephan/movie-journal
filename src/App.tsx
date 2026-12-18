@@ -1,4 +1,4 @@
-import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { HashRouter, Link, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import ScreenBoundary from './components/ScreenBoundary';
 import { useEffect, useState } from 'react';
 import TabBar from './components/TabBar';
@@ -31,9 +31,11 @@ const STORAGE_MSG = "This browser isn't letting the journal save. If you're in p
 function Shell() {
   const [storageOk, setStorageOk] = useState(true);
   const { pathname } = useLocation();
-  // Which way the new page slides in, worked out once per page change.
-  const [nav, setNav] = useState<{ path: string; dir: NavDirection }>({ path: pathname, dir: 'fade' });
-  if (nav.path !== pathname) setNav({ path: pathname, dir: navDirection(nav.path, pathname) });
+  const navType = useNavigationType();
+  // Which way the new page slides in, worked out once per page change. Browser back/forward
+  // (including the iPhone edge swipe, which already animates) gets no slide of our own.
+  const [nav, setNav] = useState<{ path: string; dir: NavDirection | 'none' }>({ path: pathname, dir: 'fade' });
+  if (nav.path !== pathname) setNav({ path: pathname, dir: navType === 'POP' ? 'none' : navDirection(nav.path, pathname) });
   useEffect(() => {
     let live = true;
     openDb().then((r) => {

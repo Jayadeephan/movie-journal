@@ -822,6 +822,8 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .content { overflow-x: clip; }
 .content[data-nav='forward'] .screen { animation: slide-from-right .36s var(--ease) backwards; }
 .content[data-nav='back'] .screen { animation: slide-from-left .36s var(--ease) backwards; }
+/* Browser back/forward: the iPhone swipe already animates, so ours would play twice. */
+.content[data-nav='none'] .screen { animation: none; }
 @keyframes slide-from-right { from { opacity: 0; transform: translateX(44px); } }
 @keyframes slide-from-left { from { opacity: 0; transform: translateX(-44px); } }
 

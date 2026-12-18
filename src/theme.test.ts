@@ -11,6 +11,7 @@ test('page entrance animations let go when they finish', async () => {
   const rules = (await css()).split('\n').filter((l) => /\.screen\s*\{|\.screen \{/.test(l) && l.includes('animation:'));
   expect(rules.length).toBeGreaterThanOrEqual(3);
   for (const r of rules) {
+    if (/animation:\s*none/.test(r)) continue; // no animation, nothing held
     expect(r, r).toContain('backwards');
     expect(r, r).not.toMatch(/\bboth\b/);
   }
