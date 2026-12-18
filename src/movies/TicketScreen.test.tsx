@@ -5,6 +5,7 @@ import { resetDb } from '../test/resetDb';
 import { addMovie, getMovie } from '../db/movies';
 import { addEntry } from '../db/diary';
 import { ToastProvider } from '../components/toast';
+import { putBlob } from '../db/blobs';
 import TicketScreen from './TicketScreen';
 
 beforeEach(resetDb);
@@ -83,4 +84,14 @@ test('opening an old ticket does not replay the print', async () => {
   await screen.findByRole('heading', { name: 'Kaadhal Express' });
   expect(screen.queryByText('Added to your wall')).not.toBeInTheDocument();
   expect(screen.getByRole('article')).not.toHaveClass('printing');
+});
+
+test('the poster also fills a soft backdrop, and the stub labels when and where', async () => {
+  const posterId = await putBlob(new Blob(['p'], { type: 'image/jpeg' }));
+  const m = await addMovie({ title: 'Kaadhal Express', watchedOn: '2026-12-12', venue: 'theatre', place: 'INOX', posterId });
+  const { container } = ui(m.id);
+  await screen.findByRole('img', { name: 'Poster of Kaadhal Express' });
+  expect(container.querySelector('.ticket-backdrop img')).toHaveAttribute('src', expect.stringMatching(/^blob:/));
+  expect(screen.getByText('When')).toBeInTheDocument();
+  expect(screen.getByText('Where')).toBeInTheDocument();
 });

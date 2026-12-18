@@ -34,22 +34,34 @@ export default function TicketScreen() {
   }
 
   return (
-    <section className="screen narrow">
+    <section className="screen narrow detail">
       <Link to="/movies" className="back">← Movies</Link>
       {fresh && <p className="printed" role="status">Added to your wall</p>}
       <article className={`ticket ${movie.venue}${fresh ? ' printing' : ''}`}>
+        {poster && (
+          <div className="ticket-backdrop" aria-hidden="true">
+            <img src={poster} alt="" />
+          </div>
+        )}
         <div className="ticket-poster">
           {poster ? <img src={poster} alt={`Poster of ${movie.title}`} /> : <TitleCard title={movie.title} venue={movie.venue} />}
         </div>
         <div className="ticket-body">
           <div className="ticket-main">
+            <p className="ticket-kicker">{movie.venue === 'theatre' ? 'Admit one' : 'Now streaming'}</p>
             <h1>{movie.title}</h1>
             {movie.year ? <p className="sub">{movie.year}</p> : null}
             {movie.note ? <p className="ticket-note">{movie.note}</p> : null}
           </div>
           <div className="ticket-stub">
-            <span className="stub-date">{formatDate(movie.watchedOn)} · {weekday(movie.watchedOn)}</span>
-            <span className="stub-place">{movie.place}</span>
+            <div className="stub-cell">
+              <span className="stub-label">When</span>
+              <span className="stub-date">{formatDate(movie.watchedOn)} · {weekday(movie.watchedOn)}</span>
+            </div>
+            <div className="stub-cell">
+              <span className="stub-label">Where</span>
+              <span className="stub-place">{movie.place}</span>
+            </div>
             <span className="stub-venue">{movie.venue === 'theatre' ? 'Theatre' : 'Streaming'}</span>
           </div>
         </div>
@@ -62,16 +74,16 @@ export default function TicketScreen() {
             {entries.map((e) => (
               <li key={e.id}>
                 <Link to={`/diary/${e.id}`}>
-                  <span className="sub">{formatDate(e.date)}</span> {e.title || firstLine(e.body)}
+                  <span className="linked-date">{formatDate(e.date)}</span> <span className="linked-title">{e.title || firstLine(e.body)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
-        <Link to={`/diary/new?movie=${movie.id}`} className="btn ghost">Write about this movie</Link>
+        <Link to={`/diary/new?movie=${movie.id}`} className="btn ghost write-btn"><span aria-hidden="true">✎</span> Write about this movie</Link>
       </section>
 
-      <div className="actions">
+      <div className="actions detail-actions">
         <Link to={`/movies/${movie.id}/edit`} className="btn ghost">Edit</Link>
         <button type="button" className="btn danger" onClick={remove}>Delete</button>
       </div>

@@ -83,3 +83,11 @@ test('a missing series says so', async () => {
   ui('nope');
   expect(await screen.findByText("This series isn't here anymore.")).toBeInTheDocument();
 });
+
+test('a show still being watched asks whether she is done with it', async () => {
+  const s = await pv();
+  ui(s.id);
+  const ask = await screen.findByRole('group', { name: 'Done with it?' });
+  expect(ask).toContainElement(screen.getByRole('button', { name: 'Finished' }));
+  expect(ask).toContainElement(screen.getByRole('button', { name: 'Dropped' }));
+});

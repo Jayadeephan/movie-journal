@@ -44,32 +44,51 @@ export default function SeriesTicket() {
 
   const season = seasonLabel(series);
 
+  const statusLabel = series.status === 'dropped' ? 'Dropped' : series.status === 'finished' ? 'Finished' : 'Watching';
+
   return (
-    <section className="screen narrow">
+    <section className="screen narrow detail">
       <Link to="/series" className="back">← Series</Link>
       {fresh && <p className="printed" role="status">Added to your shelf</p>}
       <article className={`ticket streaming${series.status === 'dropped' ? ' dropped' : ''}${fresh ? ' printing' : ''}`}>
+        {poster && (
+          <div className="ticket-backdrop" aria-hidden="true">
+            <img src={poster} alt="" />
+          </div>
+        )}
         <div className="ticket-poster">
           {poster ? <img src={poster} alt={`Poster of ${series.title}`} /> : <TitleCard title={series.title} venue="streaming" />}
         </div>
         <div className="ticket-body">
           <div className="ticket-main">
+            <p className="ticket-kicker">Series</p>
             <h1>{series.title}</h1>
             {season && <p className="ticket-season">{season}</p>}
             {series.note ? <p className="ticket-note">{series.note}</p> : null}
           </div>
           <div className="ticket-stub">
-            {dateLines(series).map((l) => <span key={l} className="stub-date nowrap">{l}</span>)}
-            <span className="stub-place">{series.place}</span>
-            <span className="stub-venue">{series.status === 'dropped' ? 'Dropped' : series.status === 'finished' ? 'Finished' : 'Watching'}</span>
+            <div className="stub-cell">
+              <span className="stub-label">When</span>
+              {dateLines(series).map((l) => <span key={l} className="stub-date nowrap">{l}</span>)}
+            </div>
+            <div className="stub-cell">
+              <span className="stub-label">Where</span>
+              <span className="stub-place">{series.place}</span>
+            </div>
+            <span className={`stub-venue status-${series.status}`}>{statusLabel}</span>
           </div>
         </div>
       </article>
 
       {series.status === 'watching' && (
-        <div className="actions">
-          <button type="button" className="btn" onClick={() => void finishSeries(id, todayLocal())}>Finished</button>
-          <button type="button" className="btn ghost" onClick={() => void dropSeries(id, todayLocal())}>Dropped</button>
+        <div className="done-ask" role="group" aria-labelledby="done-ask-label">
+          <p id="done-ask-label" className="done-ask-label">Done with it?</p>
+          <div className="done-ask-buttons">
+            <button type="button" className="btn" onClick={() => void finishSeries(id, todayLocal())}>
+              <span aria-hidden="true">✓</span> Finished
+            </button>
+            <button type="button" className="btn ghost" onClick={() => void dropSeries(id, todayLocal())}>Dropped</button>
+          </div>
         </div>
       )}
 
@@ -80,16 +99,16 @@ export default function SeriesTicket() {
             {entries.map((e) => (
               <li key={e.id}>
                 <Link to={`/diary/${e.id}`}>
-                  <span className="sub">{formatDate(e.date)}</span> {e.title || firstLine(e.body)}
+                  <span className="linked-date">{formatDate(e.date)}</span> <span className="linked-title">{e.title || firstLine(e.body)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
-        <Link to={`/diary/new?series=${series.id}`} className="btn ghost">Write about this series</Link>
+        <Link to={`/diary/new?series=${series.id}`} className="btn ghost write-btn"><span aria-hidden="true">✎</span> Write about this series</Link>
       </section>
 
-      <div className="actions">
+      <div className="actions detail-actions">
         <Link to={`/series/${series.id}/edit`} className="btn ghost">Edit</Link>
         <button type="button" className="btn danger" onClick={remove}>Delete</button>
       </div>

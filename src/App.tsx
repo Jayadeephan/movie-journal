@@ -2,6 +2,7 @@ import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import ScreenBoundary from './components/ScreenBoundary';
 import { useEffect, useState } from 'react';
 import TabBar from './components/TabBar';
+import ScrollToTop from './components/ScrollToTop';
 import StorageBanner from './components/StorageBanner';
 import { openDb, requestPersist } from './db/db';
 import AddMovieScreen from './movies/AddMovieScreen';
@@ -42,6 +43,7 @@ function Shell() {
   }, []);
   return (
     <div className="app">
+      <ScrollToTop />
       <header className="top">
         <span className="brand">Her movie journal</span>
         <SyncPill />
