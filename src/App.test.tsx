@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import App from './App';
 
 test('shows five tabs and opens Home by default', () => {
@@ -12,6 +13,19 @@ test('settings is reachable', () => {
   window.location.hash = '#/settings';
   render(<App />);
   expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
+});
+
+test('pages slide forward going deeper, back coming out, and fade between tabs', async () => {
+  window.location.hash = '#/';
+  const u = userEvent.setup();
+  render(<App />);
+  const main = screen.getByRole('main');
+  await u.click(screen.getByRole('link', { name: 'Movies' }));
+  expect(main).toHaveAttribute('data-nav', 'fade');
+  await u.click(await screen.findByRole('link', { name: 'Add your first movie' }));
+  expect(main).toHaveAttribute('data-nav', 'forward');
+  await u.click(screen.getByRole('link', { name: /Movies/, current: false }));
+  expect(main).toHaveAttribute('data-nav', 'back');
 });
 
 test('shows a clear message when the browser blocks storage', async () => {

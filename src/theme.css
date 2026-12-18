@@ -809,3 +809,11 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
   position: absolute; right: -8px; top: -8px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px;
   display: grid; place-items: center; background: var(--coral); color: #1d0a0d; font-size: 12px; font-weight: 800;
 }
+
+/* Page transitions: deeper pages slide in from the right, going back slides in from the left,
+   switching tabs keeps the gentle rise. Reduced motion turns all of this off (rule near the top). */
+.content { overflow-x: clip; }
+.content[data-nav='forward'] .screen { animation: slide-from-right .36s var(--ease) both; }
+.content[data-nav='back'] .screen { animation: slide-from-left .36s var(--ease) both; }
+@keyframes slide-from-right { from { opacity: 0; transform: translateX(44px); } }
+@keyframes slide-from-left { from { opacity: 0; transform: translateX(-44px); } }

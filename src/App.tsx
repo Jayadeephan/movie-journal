@@ -3,6 +3,7 @@ import ScreenBoundary from './components/ScreenBoundary';
 import { useEffect, useState } from 'react';
 import TabBar from './components/TabBar';
 import ScrollToTop from './components/ScrollToTop';
+import { navDirection, type NavDirection } from './lib/nav';
 import StorageBanner from './components/StorageBanner';
 import { openDb, requestPersist } from './db/db';
 import AddMovieScreen from './movies/AddMovieScreen';
@@ -30,6 +31,9 @@ const STORAGE_MSG = "This browser isn't letting the journal save. If you're in p
 function Shell() {
   const [storageOk, setStorageOk] = useState(true);
   const { pathname } = useLocation();
+  // Which way the new page slides in, worked out once per page change.
+  const [nav, setNav] = useState<{ path: string; dir: NavDirection }>({ path: pathname, dir: 'fade' });
+  if (nav.path !== pathname) setNav({ path: pathname, dir: navDirection(nav.path, pathname) });
   useEffect(() => {
     let live = true;
     openDb().then((r) => {
@@ -55,7 +59,7 @@ function Shell() {
         </Link>
       </header>
       {!storageOk && <StorageBanner reason={STORAGE_MSG} />}
-      <main className="content">
+      <main className="content" data-nav={nav.dir}>
         <ScreenBoundary key={pathname} message={storageOk ? SCREEN_MSG : STORAGE_MSG}>
         <Routes>
           <Route path="/" element={<Home />} />
