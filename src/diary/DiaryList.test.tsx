@@ -4,6 +4,7 @@ import { resetDb } from '../test/resetDb';
 import { addMovie } from '../db/movies';
 import { addSeries } from '../db/series';
 import { addEntry } from '../db/diary';
+import { putBlob } from '../db/blobs';
 import DiaryList from './DiaryList';
 
 beforeEach(resetDb);
@@ -36,4 +37,31 @@ test('shows the linked series', async () => {
   ui();
   const [link] = await screen.findAllByRole('link', { name: /2026/ });
   expect(link).toHaveTextContent('Panchayat · Season 3');
+});
+
+test('the new-entry button floats outside the page, so it never sits on an entry', async () => {
+  await addEntry({ date: '2026-12-15', title: 'Sunset', body: 'x', photoIds: [] });
+  const { container } = ui();
+  const fab = await screen.findByRole('link', { name: 'New entry' });
+  expect(container).not.toContainElement(fab);
+  expect(fab.parentElement).toBe(document.body);
+});
+
+test('an entry with photos shows the first one and how many more', async () => {
+  const a = await putBlob(new Blob(['a'], { type: 'image/jpeg' }));
+  const b = await putBlob(new Blob(['b'], { type: 'image/jpeg' }));
+  const c = await putBlob(new Blob(['c'], { type: 'image/jpeg' }));
+  await addEntry({ date: '2026-12-15', title: 'Beach day', body: 'x', photoIds: [a, b, c] });
+  ui();
+  const link = await screen.findByRole('link', { name: /Beach day/ });
+  await vi.waitFor(() => expect(link.querySelector('.entry-photo img')).toHaveAttribute('src', expect.stringMatching(/^blob:/)));
+  expect(link).toHaveTextContent('+2');
+});
+
+test('entries are grouped under month headings', async () => {
+  await addEntry({ date: '2026-12-15', title: 'Sunset', body: 'x', photoIds: [] });
+  await addEntry({ date: '2026-11-02', title: 'Rain', body: 'x', photoIds: [] });
+  ui();
+  expect(await screen.findByRole('heading', { name: 'December 2026' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'November 2026' })).toBeInTheDocument();
 });

@@ -5,6 +5,7 @@ import { parseLocal, todayLocal } from '../lib/dates';
 import { EmptyTv } from '../components/Illustrations';
 import SeriesCard from './SeriesCard';
 import { posterQueue } from '../lib/posters';
+import Fab from '../components/Fab';
 
 export default function SeriesWall() {
   const all = useSeries();
@@ -55,9 +56,7 @@ export default function SeriesWall() {
           </div>
         </section>
       ))}
-      <Link to="/series/new" className="btn fab" aria-label="Add a series">
-        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
-      </Link>
+      <Fab to="/series/new" label="Add a series" />
     </section>
   );
 }

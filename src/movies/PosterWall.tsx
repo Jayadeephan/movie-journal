@@ -8,6 +8,7 @@ import PosterCard from './PosterCard';
 import YearStats from './YearStats';
 import { EmptyReel } from '../components/Illustrations';
 import { posterQueue } from '../lib/posters';
+import Fab from '../components/Fab';
 
 export default function PosterWall() {
   const movies = useMovies();
@@ -55,9 +56,7 @@ export default function PosterWall() {
           </div>
         </section>
       ))}
-      <Link to="/movies/new" className="btn fab" aria-label="Add a movie">
-        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
-      </Link>
+      <Fab to="/movies/new" label="Add a movie" />
     </section>
   );
 }
