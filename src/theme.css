@@ -904,8 +904,3 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
   .tabs, .tabs::after { background: var(--bar); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
-/* Temporary measuring readout (?debug=1) */
-.viewport-debug {
-  position: fixed; left: 8px; right: 8px; top: calc(env(safe-area-inset-top) + 48px); z-index: 100; pointer-events: none;
-  padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,.8); color: #7fffb0; font: 12px/1.4 ui-monospace, monospace;
-}

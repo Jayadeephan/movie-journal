@@ -3,7 +3,6 @@ import ScreenBoundary from './components/ScreenBoundary';
 import { useEffect, useState } from 'react';
 import TabBar from './components/TabBar';
 import ScrollToTop from './components/ScrollToTop';
-import ViewportDebug from './components/ViewportDebug';
 import { navDirection, type NavDirection } from './lib/nav';
 import StorageBanner from './components/StorageBanner';
 import { openDb, requestPersist } from './db/db';
@@ -49,7 +48,6 @@ function Shell() {
   return (
     <div className="app">
       <ScrollToTop />
-      <ViewportDebug />
       <header className="top">
         <span className="brand">Her movie journal</span>
         <SyncPill />
