@@ -13,12 +13,14 @@ interface Props {
   onBackground?: (page: number) => void;
   /** Ask to turn to a page; `n` changes for each new ask. */
   goTo?: { page: number; n: number };
+  /** The page to open on. */
+  start?: number;
 }
 
 /** An open book: one page at a time on phones, a two-page spread on wide screens. */
-export default function BoardSpread({ items, count, onPage, renderPage, onBackground, goTo }: Props) {
+export default function BoardSpread({ items, count, onPage, renderPage, onBackground, goTo, start = 0 }: Props) {
   const row = useRef<HTMLDivElement>(null);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(() => Math.max(0, Math.min(start, count - 1)));
   const [perView, setPerView] = useState(1);
   const used = useRef(0);
 
@@ -38,11 +40,11 @@ export default function BoardSpread({ items, count, onPage, renderPage, onBackgr
   );
 
   const turnTo = useCallback(
-    (want: number) => {
+    (want: number, behavior: ScrollBehavior = 'smooth') => {
       const { width, per } = measure();
       // The leftmost page showing: on a two-page spread the last view still shows two pages.
       const p = Math.max(0, Math.min(want, count - per));
-      row.current?.scrollTo?.({ left: p * width, behavior: 'smooth' });
+      row.current?.scrollTo?.({ left: p * width, behavior });
       show(p);
     },
     [count, measure, show],
@@ -54,6 +56,14 @@ export default function BoardSpread({ items, count, onPage, renderPage, onBackgr
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, [measure, count]);
+
+  // Open on the start page without an animation.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    if (page > 0) turnTo(page, 'auto');
+  }, [page, turnTo]);
 
   // A page asked for (say, one just added) is turned to once it exists.
   useEffect(() => {

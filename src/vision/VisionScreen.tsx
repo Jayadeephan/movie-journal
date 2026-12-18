@@ -8,8 +8,10 @@ import BoardEditor from './BoardEditor';
 
 function BoardView({ board, editing, onDone }: { board: Board; editing: boolean; onDone: () => void }) {
   const items = useBoardItems(board.id) ?? [];
-  if (editing) return <BoardEditor board={board} items={items} onDone={onDone} />;
-  return <BoardSpread items={items} count={pageCount(board, items)} />;
+  // The page she is on, kept across Edit and Done so neither jumps back to page 1.
+  const [at, setAt] = useState(0);
+  if (editing) return <BoardEditor board={board} items={items} onDone={onDone} start={at} onPage={setAt} />;
+  return <BoardSpread items={items} count={pageCount(board, items)} start={at} onPage={setAt} />;
 }
 
 export default function VisionScreen() {

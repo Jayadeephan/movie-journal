@@ -255,3 +255,25 @@ test('at six pages + Page stops', async () => {
   expect(await screen.findByRole('region', { name: 'Page 6' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Add page' })).toBeDisabled();
 });
+
+test('Edit opens on the page she was looking at', async () => {
+  await boards.addPage(B);
+  const u = userEvent.setup();
+  ui();
+  await u.click(await screen.findByRole('button', { name: 'Next page' }));
+  await u.click(screen.getByRole('button', { name: 'Next page' }));
+  expect(screen.getByText('Page 3 of 3')).toBeInTheDocument();
+  await u.click(screen.getByRole('button', { name: 'Edit' }));
+  expect(await screen.findByText('Page 3 of 3')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Remove page' })).toBeInTheDocument();
+});
+
+test('Remove page on a page with pieces says what to do instead of hiding', async () => {
+  await boards.addPage(B);
+  await word('abundance');
+  const u = await edit();
+  await u.click(screen.getByRole('button', { name: 'Remove page' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Move or delete the pieces on this page first.');
+  expect(screen.getByText('abundance')).toBeInTheDocument();
+  expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+});

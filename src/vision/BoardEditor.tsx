@@ -19,11 +19,14 @@ interface Props {
   board: Board;
   items: BoardItem[];
   onDone: () => void;
+  /** The page to open on, and where to report page turns. */
+  start?: number;
+  onPage?: (page: number) => void;
 }
 
-export default function BoardEditor({ board, items, onDone }: Props) {
+export default function BoardEditor({ board, items, onDone, start = 0, onPage: report }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(start);
   const [goTo, setGoTo] = useState<{ page: number; n: number } | undefined>();
   const [sheet, setSheet] = useState<{ id?: string; initial?: WordsValue } | null>(null);
   const [error, setError] = useState('');
@@ -79,6 +82,15 @@ export default function BoardEditor({ board, items, onDone }: Props) {
   const moveTo = async (item: BoardItem, to: number) => {
     setSelected(null);
     await updateItem(item.id, { page: to, z: frontZ(onPage(to).map((i) => i.z)) });
+  };
+
+  const dropPage = async () => {
+    if (onPage(page).length > 0) {
+      setError('Move or delete the pieces on this page first.');
+      return;
+    }
+    setError('');
+    await removePage(board.id, page);
   };
 
   const newPage = async () => {
@@ -137,8 +149,8 @@ export default function BoardEditor({ board, items, onDone }: Props) {
           <button type="button" className="btn small ghost" aria-label="Add words" onClick={() => setSheet({})}>+ Words</button>
           <button type="button" className="btn small ghost" aria-label="Add sticker" onClick={() => setStickers(true)}>+ Sticker</button>
           <button type="button" className="btn small ghost" aria-label="Add page" disabled={count >= MAX_PAGES} onClick={() => void newPage()}>+ Page</button>
-          {count > 2 && onPage(page).length === 0 && (
-            <button type="button" className="btn small danger" onClick={() => void removePage(board.id, page)}>Remove page</button>
+          {count > 2 && (
+            <button type="button" className="btn small danger" onClick={() => void dropPage()}>Remove page</button>
           )}
           <button type="button" className="btn small" onClick={onDone}>Done</button>
         </div>
@@ -148,7 +160,12 @@ export default function BoardEditor({ board, items, onDone }: Props) {
         items={items}
         count={count}
         goTo={goTo}
-        onPage={setPage}
+        start={start}
+        onPage={(p) => {
+          setPage(p);
+          setError('');
+          report?.(p);
+        }}
         onBackground={(p) => {
           setSelected(null);
           setPage(p);
