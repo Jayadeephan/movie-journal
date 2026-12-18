@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import type { CSSProperties } from 'react';
+import { usePosterTint, useStatusBarTint } from '../lib/tint';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useBackTo } from '../lib/backTo';
 import { HeartToggle, RatingInput } from '../components/Rating';
@@ -28,6 +30,8 @@ export default function SeriesTicket() {
   const series = useLiveQuery(() => getSeries(id).then((s) => s ?? null), [id]);
   const entries = useLiveQuery(() => entriesForSeries(id), [id]) ?? [];
   const poster = useBlobUrl(series?.posterId);
+  const tint = usePosterTint(poster);
+  useStatusBarTint(tint);
 
   if (series === undefined) return null;
   if (series === null || series.deletedAt) {
@@ -50,7 +54,8 @@ export default function SeriesTicket() {
   const statusLabel = series.status === 'dropped' ? 'Dropped' : series.status === 'finished' ? 'Finished' : 'Watching';
 
   return (
-    <section className="screen narrow detail">
+    <section className={`screen narrow detail${tint ? ' tinted' : ''}`} style={tint ? ({ '--tint': tint } as CSSProperties) : undefined}>
+      {tint && <div className="tint-wash" aria-hidden="true" />}
       <Link to={back.to} className="back">← {back.label}</Link>
       {fresh && <p className="printed" role="status">Added to your shelf</p>}
       <article className={`ticket streaming${series.status === 'dropped' ? ' dropped' : ''}${fresh ? ' printing' : ''}`}>

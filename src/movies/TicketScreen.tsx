@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import type { CSSProperties } from 'react';
+import { usePosterTint, useStatusBarTint } from '../lib/tint';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useBackTo } from '../lib/backTo';
 import { HeartToggle, RatingInput } from '../components/Rating';
@@ -19,6 +21,8 @@ export default function TicketScreen() {
   const movie = useLiveQuery(() => getMovie(id).then((m) => m ?? null), [id]);
   const entries = useLiveQuery(() => entriesForMovie(id), [id]) ?? [];
   const poster = useBlobUrl(movie?.posterId);
+  const tint = usePosterTint(poster);
+  useStatusBarTint(tint);
 
   if (movie === undefined) return null;
   if (movie === null || movie.deletedAt) {
@@ -37,7 +41,8 @@ export default function TicketScreen() {
   }
 
   return (
-    <section className="screen narrow detail">
+    <section className={`screen narrow detail${tint ? ' tinted' : ''}`} style={tint ? ({ '--tint': tint } as CSSProperties) : undefined}>
+      {tint && <div className="tint-wash" aria-hidden="true" />}
       <Link to={back.to} className="back">← {back.label}</Link>
       {fresh && <p className="printed" role="status">Added to your wall</p>}
       <article className={`ticket ${movie.venue}${fresh ? ' printing' : ''}`}>

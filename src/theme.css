@@ -1022,3 +1022,12 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 ::view-transition-group(poster-zoom) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 ::view-transition-old(poster-zoom), ::view-transition-new(poster-zoom) { height: 100%; object-fit: cover; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+
+/* Poster colours: a movie or show page is washed in its poster's main colour. */
+.detail { position: relative; isolation: isolate; }
+.tint-wash {
+  position: absolute; z-index: -1; top: -24px; left: 50%; width: 100vw; height: calc(100% + 24px); min-height: 100vh;
+  transform: translateX(-50%); pointer-events: none; animation: fade .6s ease both;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 50%, transparent), color-mix(in srgb, var(--tint) 14%, transparent) 55%, transparent 90%);
+}
+@media (prefers-color-scheme: light) { .tint-wash { opacity: .6; } }
