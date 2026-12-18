@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useZoomLink } from '../lib/zoom';
 import { useMovies } from '../db/movies';
 import { useEntries } from '../db/diary';
 import { useSeries } from '../db/series';
@@ -24,10 +25,11 @@ import { FROM_HOME } from '../lib/backTo';
 
 function LatestMovie({ movie }: { movie: Movie }) {
   const url = useBlobUrl(movie.posterId);
+  const zoom = useZoomLink(`/movies/${movie.id}`, FROM_HOME);
   return (
-    <Link to={`/movies/${movie.id}`} state={FROM_HOME} className="hero">
+    <Link to={`/movies/${movie.id}`} state={FROM_HOME} onClick={zoom} className="hero">
       {url && <img className="hero-backdrop" src={url} alt="" aria-hidden="true" />}
-      <div className="hero-poster">
+      <div className="hero-poster" data-zoom>
         {url ? <img src={url} alt="" /> : <TitleCard title={movie.title} venue={movie.venue} />}
       </div>
       <div className="hero-text">

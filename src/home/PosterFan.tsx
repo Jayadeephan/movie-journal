@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { useZoomLink } from '../lib/zoom';
 import { Link } from 'react-router-dom';
 import { useBlobUrl } from '../db/blobs';
 import TitleCard from '../movies/TitleCard';
@@ -7,10 +8,13 @@ import type { Movie } from '../types';
 
 function FanCard({ movie, style }: { movie: Movie; style: CSSProperties }) {
   const url = useBlobUrl(movie.posterId);
+  const zoom = useZoomLink(`/movies/${movie.id}`, FROM_HOME);
   return (
     <li style={style}>
-      <Link to={`/movies/${movie.id}`} state={FROM_HOME} aria-label={movie.title} className="fan-card">
+      <Link to={`/movies/${movie.id}`} state={FROM_HOME} onClick={zoom} aria-label={movie.title} className="fan-card">
+        <span className="fan-art" data-zoom>
         {url ? <img src={url} alt="" /> : <TitleCard title={movie.title} venue={movie.venue} />}
+        </span>
       </Link>
     </li>
   );

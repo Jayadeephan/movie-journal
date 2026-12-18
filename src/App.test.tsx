@@ -39,6 +39,24 @@ test('browser back (like the iPhone edge swipe) adds no slide of its own', async
   await waitFor(() => expect(main).toHaveAttribute('data-nav', 'none'));
 });
 
+test('tapping a poster zooms it into the movie page where the browser can, without the extra slide', async () => {
+  const { addMovie } = await import('./db/movies');
+  await addMovie({ title: 'Zoomed', watchedOn: '2026-12-01', venue: 'theatre', place: 'PVR' });
+  const start = vi.fn((cb: () => void) => {
+    cb();
+    return { finished: Promise.resolve() };
+  });
+  Object.defineProperty(document, 'startViewTransition', { value: start, configurable: true });
+  window.location.hash = '#/movies';
+  const u = userEvent.setup();
+  render(<App />);
+  await u.click(await screen.findByRole('link', { name: /Zoomed/ }));
+  expect(start).toHaveBeenCalledTimes(1);
+  expect(await screen.findByRole('heading', { name: 'Zoomed' })).toBeInTheDocument();
+  expect(screen.getByRole('main')).toHaveAttribute('data-nav', 'none');
+  delete (document as { startViewTransition?: unknown }).startViewTransition;
+});
+
 test('shows a clear message when the browser blocks storage', async () => {
   const dbm = await import('./db/db');
   vi.spyOn(dbm, 'openDb').mockResolvedValueOnce({ ok: false, reason: 'blocked' });
