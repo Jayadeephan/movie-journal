@@ -10,6 +10,12 @@ export interface Movie {
   venue: Venue;
   place: string;
   note?: string;
+  /** 0.5 to 5 in halves. */
+  rating?: number;
+  fav?: boolean;
+  rewatch?: boolean;
+  /** Minutes, from TMDB. */
+  runtime?: number;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;
@@ -23,6 +29,21 @@ export interface DiaryEntry {
   movieId?: string;
   seriesId?: string;
   photoIds: string[];
+  mood?: Mood;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
+export type Mood = 'great' | 'good' | 'okay' | 'low' | 'sad';
+
+/** A film she wants to watch. */
+export interface WatchItem {
+  id: string;
+  title: string;
+  year?: number;
+  tmdbId?: number;
+  posterId?: string;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;
@@ -43,6 +64,8 @@ export interface Series {
   finishedOn?: string; // YYYY-MM-DD, set when finished or dropped
   status: SeriesStatus;
   note?: string;
+  rating?: number;
+  fav?: boolean;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;

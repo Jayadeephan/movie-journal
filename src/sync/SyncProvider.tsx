@@ -118,8 +118,8 @@ export function SyncProvider({ children, delay = 4000 }: { children: ReactNode; 
     store(null);
     setState('off');
     if (removeLocal) {
-      await db.transaction('rw', [db.movies, db.diary, db.series, db.boards, db.boardItems, db.blobs], async () => {
-        await Promise.all([db.movies.clear(), db.diary.clear(), db.series.clear(), db.boards.clear(), db.boardItems.clear(), db.blobs.clear()]);
+      await db.transaction('rw', [db.movies, db.diary, db.series, db.boards, db.boardItems, db.watchlist, db.blobs], async () => {
+        await Promise.all([db.movies.clear(), db.diary.clear(), db.series.clear(), db.boards.clear(), db.boardItems.clear(), db.watchlist.clear(), db.blobs.clear()]);
       });
     }
   }, []);

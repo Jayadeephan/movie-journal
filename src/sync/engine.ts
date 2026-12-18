@@ -28,7 +28,7 @@ export async function syncOnce(drive: Drive, onProgress?: (p: SyncProgress) => v
       throw new Error('This backup file is damaged.');
     }
     const f = parseJournal(parsed);
-    const rows: JournalRows = { movies: f.movies, diary: f.diary, series: f.series ?? [], boards: f.boards ?? [], boardItems: f.boardItems ?? [] };
+    const rows: JournalRows = { movies: f.movies, diary: f.diary, series: f.series ?? [], boards: f.boards ?? [], boardItems: f.boardItems ?? [], watchlist: f.watchlist ?? [] };
     remote = fingerprint(rows);
     const c = await mergeRows(rows);
     pulled = c.movies + c.entries + c.series + c.boardItems;

@@ -17,8 +17,8 @@ function fromBase64(b64: string): ArrayBuffer {
 
 /** Everything, soft-deleted rows included, so a restore (or later a sync) knows what was removed. */
 export async function exportAll(): Promise<Blob> {
-  const [movies, diary, series, boards, boardItems, blobs] = await Promise.all([
-    db.movies.toArray(), db.diary.toArray(), db.series.toArray(), db.boards.toArray(), db.boardItems.toArray(), db.blobs.toArray(),
+  const [movies, diary, series, boards, boardItems, watchlist, blobs] = await Promise.all([
+    db.movies.toArray(), db.diary.toArray(), db.series.toArray(), db.boards.toArray(), db.boardItems.toArray(), db.watchlist.toArray(), db.blobs.toArray(),
   ]);
   const file: BackupFile = {
     app: APP,
@@ -29,6 +29,7 @@ export async function exportAll(): Promise<Blob> {
     series,
     boards,
     boardItems,
+    watchlist,
     blobs: blobs.map((b) => ({ id: b.id, type: b.type, base64: toBase64(b.bytes), createdAt: b.createdAt })),
   };
   return new Blob([JSON.stringify(file)], { type: 'application/json' });
@@ -49,7 +50,7 @@ export async function importAll(file: File): Promise<{ movies: number; entries: 
   } catch {
     throw new Error('This backup file is damaged.');
   }
-  const counts = await mergeRows({ movies: f.movies, diary: f.diary, series: f.series ?? [], boards: f.boards ?? [], boardItems: f.boardItems ?? [] });
+  const counts = await mergeRows({ movies: f.movies, diary: f.diary, series: f.series ?? [], boards: f.boards ?? [], boardItems: f.boardItems ?? [], watchlist: f.watchlist ?? [] });
   await db.transaction('rw', db.blobs, async () => {
     for (const b of blobs) {
       if (!(await db.blobs.get(b.id))) await db.blobs.add(b);

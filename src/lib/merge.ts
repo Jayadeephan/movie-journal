@@ -1,4 +1,4 @@
-import type { Board, BoardItem, DiaryEntry, Movie, Series } from '../types';
+import type { Board, BoardItem, DiaryEntry, Movie, Series, WatchItem } from '../types';
 import type { EntityTable } from 'dexie';
 import { db } from '../db/db';
 
@@ -19,6 +19,8 @@ export interface BackupFile {
   /** Absent in version 1 and 2 files. */
   boards?: Board[];
   boardItems?: BoardItem[];
+  /** Optional extra: files without it (and older apps) still work. */
+  watchlist?: WatchItem[];
   blobs: BackupBlob[];
 }
 
@@ -29,6 +31,7 @@ export interface JournalRows {
   series: Series[];
   boards: Board[];
   boardItems: BoardItem[];
+  watchlist: WatchItem[];
 }
 
 const isRow = (r: unknown): r is { id: string; updatedAt: string } =>
@@ -37,21 +40,29 @@ const isRow = (r: unknown): r is { id: string; updatedAt: string } =>
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const str = (v: unknown) => typeof v === 'string';
 
+const isRating = (v: unknown) => v === undefined || (typeof v === 'number' && v >= 0.5 && v <= 5 && Number.isInteger(v * 2));
+const isFlag = (v: unknown) => v === undefined || typeof v === 'boolean';
+const MOODS = ['great', 'good', 'okay', 'low', 'sad'];
+
 const isMovie = (r: unknown): r is Movie => {
   if (!isRow(r)) return false;
   const m = r as unknown as Movie;
+  if (!isRating(m.rating) || !isFlag(m.fav) || !isFlag(m.rewatch)) return false;
+  if (m.runtime !== undefined && !(Number.isInteger(m.runtime) && m.runtime > 0)) return false;
   return str(m.title) && str(m.place) && str(m.createdAt) && str(m.watchedOn) && ISO_DAY.test(m.watchedOn) && (m.venue === 'theatre' || m.venue === 'streaming');
 };
 
 const isEntry = (r: unknown): r is DiaryEntry => {
   if (!isRow(r)) return false;
   const e = r as unknown as DiaryEntry;
+  if (e.mood !== undefined && !MOODS.includes(e.mood)) return false;
   return str(e.body) && str(e.createdAt) && str(e.date) && ISO_DAY.test(e.date) && Array.isArray(e.photoIds) && e.photoIds.every(str);
 };
 
 const isSeries = (r: unknown): r is Series => {
   if (!isRow(r)) return false;
   const s = r as unknown as Series;
+  if (!isRating(s.rating) || !isFlag(s.fav)) return false;
   return (
     str(s.title) && str(s.place) && str(s.createdAt) && str(s.startedOn) && ISO_DAY.test(s.startedOn) &&
     (s.finishedOn === undefined || (str(s.finishedOn) && ISO_DAY.test(s.finishedOn))) &&
@@ -84,6 +95,12 @@ const isBoardItem = (r: unknown): r is BoardItem => {
   return false;
 };
 
+const isWish = (r: unknown): r is WatchItem => {
+  if (!isRow(r)) return false;
+  const w = r as unknown as WatchItem;
+  return str(w.title) && str(w.createdAt) && (w.year === undefined || num(w.year)) && (w.tmdbId === undefined || num(w.tmdbId)) && (w.posterId === undefined || str(w.posterId));
+};
+
 /** Checks a backup or sync file and fills the tables older versions lack. Throws a message she can read. */
 export function parseJournal(data: unknown): BackupFile {
   const f = data as BackupFile;
@@ -95,6 +112,9 @@ export function parseJournal(data: unknown): BackupFile {
   if (f.boards === undefined) f.boards = [];
   if (f.boardItems === undefined) f.boardItems = [];
   if (!Array.isArray(f.boards) || !Array.isArray(f.boardItems)) throw new Error(NOT_BACKUP);
+  if (f.watchlist === undefined) f.watchlist = [];
+  if (!Array.isArray(f.watchlist)) throw new Error(NOT_BACKUP);
+  if (!f.watchlist.every(isWish)) throw new Error('This backup file is damaged.');
   if (!f.boards.every(isBoard) || !f.boardItems.every(isBoardItem)) throw new Error('This backup file is damaged.');
   if (!f.movies.every(isMovie) || !f.diary.every(isEntry) || !f.series.every(isSeries)) throw new Error('This backup file is damaged.');
   if (!f.blobs.every((b) => b && typeof b.id === 'string' && typeof b.base64 === 'string')) throw new Error('This backup file is damaged.');
@@ -102,10 +122,10 @@ export function parseJournal(data: unknown): BackupFile {
 }
 
 export async function localRows(): Promise<JournalRows> {
-  const [movies, diary, series, boards, boardItems] = await Promise.all([
-    db.movies.toArray(), db.diary.toArray(), db.series.toArray(), db.boards.toArray(), db.boardItems.toArray(),
+  const [movies, diary, series, boards, boardItems, watchlist] = await Promise.all([
+    db.movies.toArray(), db.diary.toArray(), db.series.toArray(), db.boards.toArray(), db.boardItems.toArray(), db.watchlist.toArray(),
   ]);
-  return { movies, diary, series, boards, boardItems };
+  return { movies, diary, series, boards, boardItems, watchlist };
 }
 
 /** One line per row (table:id:updatedAt), sorted: equal when two copies hold the same versions. */
@@ -120,7 +140,7 @@ export function fingerprint(rows: JournalRows): string {
 /** A row from elsewhere wins only if it is newer. All or nothing. */
 export async function mergeRows(rows: JournalRows): Promise<{ movies: number; entries: number; series: number; boardItems: number }> {
   const counts = { movies: 0, entries: 0, series: 0, boardItems: 0 };
-  await db.transaction('rw', [db.movies, db.diary, db.series, db.boards, db.boardItems], async () => {
+  await db.transaction('rw', [db.movies, db.diary, db.series, db.boards, db.boardItems, db.watchlist], async () => {
     const put = async <T extends { id: string; updatedAt: string }>(table: EntityTable<T, 'id'>, list: T[]) => {
       let n = 0;
       for (const r of list) {
@@ -137,6 +157,7 @@ export async function mergeRows(rows: JournalRows): Promise<{ movies: number; en
     counts.series = await put(db.series, rows.series);
     await put(db.boards, rows.boards);
     counts.boardItems = await put(db.boardItems, rows.boardItems);
+    await put(db.watchlist, rows.watchlist ?? []);
   });
   return counts;
 }

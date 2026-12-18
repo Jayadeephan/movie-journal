@@ -5,7 +5,7 @@ import { fingerprint, localRows, mergeRows, type JournalRows } from './merge';
 
 beforeEach(resetDb);
 
-const rows = (p: Partial<JournalRows>): JournalRows => ({ movies: [], diary: [], series: [], boards: [], boardItems: [], ...p });
+const rows = (p: Partial<JournalRows>): JournalRows => ({ movies: [], diary: [], series: [], boards: [], boardItems: [], watchlist: [], ...p });
 
 test('mergeRows keeps the newer row', async () => {
   const mine = movie({ watchedOn: '2026-01-01', title: 'Mine newer', updatedAt: '2026-05-01T00:00:00.000Z' });
