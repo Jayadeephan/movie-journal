@@ -97,3 +97,13 @@ test('a bad year goes Home', async () => {
   ui('/wrapped/abc');
   expect(await screen.findByText('Home page')).toBeInTheDocument();
 });
+
+test('the stylesheet still has the full-screen Wrapped layout and its tap zones', async () => {
+  // Vitest blanks CSS imports, so read the file itself (tests run from the project root).
+  const fsName = 'node:fs';
+  const { readFileSync } = (await import(/* @vite-ignore */ fsName)) as { readFileSync(path: string, enc: string): string };
+  const css = readFileSync('src/theme.css', 'utf8');
+  for (const rule of ['.wrapped {', '.wrapped-card {', '.wrapped-tap {', '.wrapped-tap.next {', '.wrapped-close {']) {
+    expect(css, `missing ${rule}`).toContain(rule);
+  }
+});
