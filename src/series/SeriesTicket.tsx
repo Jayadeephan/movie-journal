@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useBackTo } from '../lib/backTo';
-import { dropSeries, finishSeries, getSeries, restoreSeries, softDeleteSeries } from '../db/series';
+import { HeartToggle, RatingInput } from '../components/Rating';
+import { dropSeries, finishSeries, getSeries, restoreSeries, softDeleteSeries, updateSeries } from '../db/series';
 import { entriesForSeries } from '../db/diary';
 import { useBlobUrl } from '../db/blobs';
 import { formatDate, todayLocal } from '../lib/dates';
@@ -81,6 +82,11 @@ export default function SeriesTicket() {
           </div>
         </div>
       </article>
+
+      <div className="rate-row detail-rate">
+        <RatingInput value={series.rating} onChange={(rating) => void updateSeries(id, { rating })} />
+        <HeartToggle on={!!series.fav} onChange={(fav) => void updateSeries(id, { fav: fav || undefined })} />
+      </div>
 
       {series.status === 'watching' && (
         <div className="done-ask" role="group" aria-labelledby="done-ask-label">

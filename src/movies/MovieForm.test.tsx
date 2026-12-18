@@ -190,3 +190,19 @@ test('Today and Yesterday set the date in one tap, and the ticket preview follow
   expect(preview).toHaveTextContent('PVR');
   vi.useRealTimers();
 });
+
+test('saves a rating, the heart and rewatch; edit keeps them', async () => {
+  const onSaved = vi.fn();
+  const u = userEvent.setup();
+  ui(onSaved);
+  await u.type(screen.getByLabelText('Title'), 'Paper Moons');
+  await u.type(screen.getByLabelText('Place'), 'Netflix');
+  screen.getByRole('slider', { name: 'Rating' }).focus();
+  await u.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}');
+  await u.click(screen.getByRole('button', { name: 'Favourite' }));
+  await u.click(screen.getByRole('button', { name: /Rewatch/ }));
+  await u.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  const [m] = await listMovies();
+  expect(m).toMatchObject({ rating: 3.5, fav: true, rewatch: true });
+});

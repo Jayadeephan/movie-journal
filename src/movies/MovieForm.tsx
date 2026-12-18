@@ -8,6 +8,7 @@ import { todayLocal } from '../lib/dates';
 import TitleSearch from './TitleSearch';
 import FormTicket from './FormTicket';
 import DateChips from './DateChips';
+import { HeartToggle, RatingInput } from '../components/Rating';
 
 interface Props {
   initial?: Movie;
@@ -31,6 +32,9 @@ export default function MovieForm({ initial, onSaved }: Props) {
   const [venue, setVenue] = useState<Venue>(initial?.venue ?? 'theatre');
   const [place, setPlace] = useState(initial?.place ?? '');
   const [note, setNote] = useState(initial?.note ?? '');
+  const [rating, setRating] = useState(initial?.rating);
+  const [fav, setFav] = useState(initial?.fav ?? false);
+  const [rewatch, setRewatch] = useState(initial?.rewatch ?? false);
   const [saving, setSaving] = useState(false);
 
   const canSave = title.trim() !== '' && place.trim() !== '' && watchedOn !== '' && !saving;
@@ -61,6 +65,9 @@ export default function MovieForm({ initial, onSaved }: Props) {
       venue,
       place: place.trim(),
       note: note.trim() || undefined,
+      rating,
+      fav: fav || undefined,
+      rewatch: rewatch || undefined,
       ...tmdb,
     };
     let m: Movie;
@@ -140,6 +147,16 @@ export default function MovieForm({ initial, onSaved }: Props) {
             )}
           </div>
         )}
+      </div>
+      <div className="field">
+        <span className="label">Rating</span>
+        <div className="rate-row">
+          <RatingInput value={rating} onChange={setRating} />
+          <HeartToggle on={fav} onChange={setFav} />
+        </div>
+        <button type="button" className="chip rewatch-chip" aria-pressed={rewatch} onClick={() => setRewatch(!rewatch)}>
+          <span aria-hidden="true">🔁</span> Rewatch
+        </button>
       </div>
       <div className="field">
         <label htmlFor="mf-note" className="label">Note (optional)</label>

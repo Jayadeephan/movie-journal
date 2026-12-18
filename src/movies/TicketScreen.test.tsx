@@ -95,3 +95,14 @@ test('the poster also fills a soft backdrop, and the stub labels when and where'
   expect(screen.getByText('When')).toBeInTheDocument();
   expect(screen.getByText('Where')).toBeInTheDocument();
 });
+
+test('rating and the heart can be changed right on the ticket; rewatch shows as a tag', async () => {
+  const m = await addMovie({ title: 'Again', watchedOn: '2026-12-12', venue: 'theatre', place: 'INOX', rewatch: true });
+  const u = userEvent.setup();
+  ui(m.id);
+  expect(await screen.findByText('Rewatch')).toBeInTheDocument();
+  screen.getByRole('slider', { name: 'Rating' }).focus();
+  await u.keyboard('{End}');
+  await u.click(screen.getByRole('button', { name: 'Favourite' }));
+  await vi.waitFor(async () => expect(await getMovie(m.id)).toMatchObject({ rating: 5, fav: true }));
+});

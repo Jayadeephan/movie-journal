@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { HeartToggle, RatingInput } from '../components/Rating';
 import type { Series, SeriesStatus } from '../types';
 import { addSeries, updateSeries, useSeries, type SeriesInput } from '../db/series';
 import { putBlob } from '../db/blobs';
@@ -46,6 +47,8 @@ export default function SeriesForm({ initial, onSaved }: Props) {
   const [status, setStatus] = useState<SeriesStatus>(initial?.status ?? 'watching');
   const [finishedOn, setFinishedOn] = useState(initial?.finishedOn ?? todayLocal());
   const [note, setNote] = useState(initial?.note ?? '');
+  const [rating, setRating] = useState(initial?.rating);
+  const [fav, setFav] = useState(initial?.fav ?? false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const placeInput = useRef<HTMLInputElement>(null);
@@ -74,6 +77,8 @@ export default function SeriesForm({ initial, onSaved }: Props) {
       status,
       finishedOn: ended ? finishedOn : undefined,
       note: note.trim() || undefined,
+      rating,
+      fav: fav || undefined,
       ...tmdb,
     };
     let s: Series;
@@ -150,6 +155,13 @@ export default function SeriesForm({ initial, onSaved }: Props) {
       {ended && (
         <DateChips id="sf-end" label={status === 'dropped' ? 'Stopped on' : 'Finished on'} value={finishedOn} onChange={setFinishedOn} />
       )}
+      <div className="field">
+        <span className="label">Rating</span>
+        <div className="rate-row">
+          <RatingInput value={rating} onChange={setRating} />
+          <HeartToggle on={fav} onChange={setFav} />
+        </div>
+      </div>
       <div className="field">
         <label htmlFor="sf-note" className="label">Note (optional)</label>
         <textarea id="sf-note" className="input" value={note} rows={3} placeholder="How is it so far?" onChange={(e) => setNote(e.target.value)} />

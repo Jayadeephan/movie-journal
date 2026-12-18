@@ -113,3 +113,18 @@ test('the ticket preview shows the show and season, and Yesterday sets the start
   expect(preview).toHaveTextContent('15 Dec 2026');
   vi.useRealTimers();
 });
+
+test('saves a rating and the heart', async () => {
+  const onSaved = vi.fn();
+  const u = userEvent.setup();
+  ui(onSaved);
+  await u.type(screen.getByLabelText('Title'), 'Show Q');
+  await u.click(screen.getByRole('button', { name: 'Netflix' }));
+  screen.getByRole('slider', { name: 'Rating' }).focus();
+  await u.keyboard('{End}');
+  await u.click(screen.getByRole('button', { name: 'Favourite' }));
+  await u.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  const [s] = await listSeries();
+  expect(s).toMatchObject({ rating: 5, fav: true });
+});

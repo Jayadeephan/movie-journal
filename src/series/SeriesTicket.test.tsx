@@ -91,3 +91,13 @@ test('a show still being watched asks whether she is done with it', async () => 
   expect(ask).toContainElement(screen.getByRole('button', { name: 'Finished' }));
   expect(ask).toContainElement(screen.getByRole('button', { name: 'Dropped' }));
 });
+
+test('rating and the heart can be changed right on the show page', async () => {
+  const s = await addSeries({ title: 'Show R', place: 'Netflix', startedOn: '2026-12-01', status: 'watching' });
+  const u = userEvent.setup();
+  ui(s.id);
+  (await screen.findByRole('slider', { name: 'Rating' })).focus();
+  await u.keyboard('{ArrowRight}{ArrowRight}');
+  await u.click(screen.getByRole('button', { name: 'Favourite' }));
+  await vi.waitFor(async () => expect(await getSeries(s.id)).toMatchObject({ rating: 1, fav: true }));
+});

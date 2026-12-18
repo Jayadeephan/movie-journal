@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useBackTo } from '../lib/backTo';
-import { getMovie, restoreMovie, softDeleteMovie } from '../db/movies';
+import { HeartToggle, RatingInput } from '../components/Rating';
+import { getMovie, restoreMovie, softDeleteMovie, updateMovie } from '../db/movies';
 import { entriesForMovie } from '../db/diary';
 import { useBlobUrl } from '../db/blobs';
 import { formatDate, weekday } from '../lib/dates';
@@ -52,7 +53,12 @@ export default function TicketScreen() {
           <div className="ticket-main">
             <p className="ticket-kicker">{movie.venue === 'theatre' ? 'Admit one' : 'Now streaming'}</p>
             <h1>{movie.title}</h1>
-            {movie.year ? <p className="sub">{movie.year}</p> : null}
+            {movie.year || movie.rewatch ? (
+              <p className="sub">
+                {movie.year}
+                {movie.rewatch && <span className="ticket-tag">Rewatch</span>}
+              </p>
+            ) : null}
             {movie.note ? <p className="ticket-note">{movie.note}</p> : null}
           </div>
           <div className="ticket-stub">
@@ -68,6 +74,11 @@ export default function TicketScreen() {
           </div>
         </div>
       </article>
+
+      <div className="rate-row detail-rate">
+        <RatingInput value={movie.rating} onChange={(rating) => void updateMovie(id, { rating })} />
+        <HeartToggle on={!!movie.fav} onChange={(fav) => void updateMovie(id, { fav: fav || undefined })} />
+      </div>
 
       <section className="linked">
         <h2>From your diary</h2>

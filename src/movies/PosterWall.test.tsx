@@ -110,3 +110,13 @@ test('no stray dot under a movie with no place', async () => {
   await screen.findByRole('heading', { level: 1, name: '2026 on screen' });
   expect(container.querySelector('.poster-place')).toBeNull();
 });
+
+test('favourites wear a small heart and say so', async () => {
+  await addMovie({ title: 'Loved One', watchedOn: '2026-12-01', venue: 'streaming', place: 'Netflix', fav: true });
+  await addMovie({ title: 'Just Fine', watchedOn: '2026-12-02', venue: 'streaming', place: 'Netflix' });
+  ui();
+  const loved = await screen.findByRole('link', { name: /Loved One/ });
+  expect(loved).toHaveAccessibleName(/favourite/);
+  expect(loved.querySelector('.fav-badge')).not.toBeNull();
+  expect(screen.getByRole('link', { name: /Just Fine/ }).querySelector('.fav-badge')).toBeNull();
+});
