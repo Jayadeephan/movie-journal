@@ -150,3 +150,21 @@ test('a tapped day shows the poster', async () => {
   const link = within(within(dots).getByRole('status')).getByRole('link', { name: /Salt Road/ });
   await waitFor(() => expect(link.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/^blob:/)));
 });
+
+test('fans out the films before the latest one, newest first, each opening its page', async () => {
+  const ids: string[] = [];
+  for (let d = 1; d <= 7; d++) ids.push((await addMovie({ title: `Film ${d}`, watchedOn: `2026-12-0${d}`, venue: 'streaming', place: 'Netflix' })).id);
+  ui();
+  const fan = await screen.findByRole('list', { name: 'Before that' });
+  const links = within(fan).getAllByRole('link');
+  expect(links.map((a) => a.getAttribute('aria-label'))).toEqual(['Film 6', 'Film 5', 'Film 4', 'Film 3', 'Film 2']);
+  expect(links[0]).toHaveAttribute('href', `/movies/${ids[5]}`);
+});
+
+test('no fan with fewer than two earlier films', async () => {
+  await addMovie({ title: 'One', watchedOn: '2026-12-01', venue: 'streaming', place: 'Netflix' });
+  await addMovie({ title: 'Two', watchedOn: '2026-12-02', venue: 'streaming', place: 'Netflix' });
+  ui();
+  await screen.findByRole('region', { name: 'Latest movie' });
+  expect(screen.queryByRole('list', { name: 'Before that' })).not.toBeInTheDocument();
+});

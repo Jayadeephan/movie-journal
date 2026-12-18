@@ -19,6 +19,7 @@ import BoardPage from '../vision/BoardPage';
 import TodayReminder from './TodayReminder';
 import WrappedBanner from './WrappedBanner';
 import YearDots from './YearDots';
+import PosterFan from './PosterFan';
 
 function LatestMovie({ movie }: { movie: Movie }) {
   const url = useBlobUrl(movie.posterId);
@@ -51,7 +52,8 @@ export default function Home() {
   const dateLine = parseLocal(today).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const monthName = parseLocal(today).toLocaleDateString('en-GB', { month: 'long' });
 
-  const latest = movies ? [...movies].sort(byNewest)[0] : undefined;
+  const newest = movies ? [...movies].sort(byNewest) : [];
+  const latest = newest[0];
   const memories = movies && entries ? onThisDay(movies, entries, today, series ?? []) : [];
   const watching = series ? watchingNow(series) : [];
   const recap = movies ? monthRecap(movies, monthKey(today)) : null;
@@ -86,7 +88,10 @@ export default function Home() {
         <section aria-labelledby="h-latest" className="home-block home-latest">
           <h2 id="h-latest">Latest movie</h2>
           {latest ? (
-            <LatestMovie movie={latest} />
+            <>
+              <LatestMovie movie={latest} />
+              <PosterFan movies={newest.slice(1, 6)} />
+            </>
           ) : (
             <div className="empty-art">
               <EmptyReel />
